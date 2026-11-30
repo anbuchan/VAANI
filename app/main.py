@@ -6,10 +6,12 @@ No external API keys required.
 from __future__ import annotations
 
 import os
+import shutil
+import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -86,6 +88,7 @@ class ProductCreate(BaseModel):
     stock: int = 0
     unit: str = "unit"
     image: Optional[str] = ""
+    video_url: Optional[str] = ""
     available: bool = True
 
 
@@ -98,6 +101,7 @@ class ProductUpdate(BaseModel):
     stock: Optional[int] = None
     unit: Optional[str] = None
     image: Optional[str] = None
+    video_url: Optional[str] = None
     available: Optional[bool] = None
 
 
@@ -704,3 +708,104 @@ async def discovery():
 @app.get("/api/health")
 async def health():
     return {"status": "ok", "service": "VAANI API", "version": "1.0.0"}
+
+
+# ---------------------------------------------------------------------------
+# Media Upload (Original Product Photos & Preparation Videos)
+# ---------------------------------------------------------------------------
+
+UPLOAD_DIR = STATIC_DIR / "uploads"
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif", "image/heic"}
+ALLOWED_VIDEO_TYPES = {"video/mp4", "video/webm", "video/quicktime", "video/ogg"}
+
+
+@app.post("/api/media/upload")
+async def upload_media(file: UploadFile = File(...)):
+    content_type = (file.content_type or "").lower()
+    is_image = content_type.startswith("image/") or content_type in ALLOWED_IMAGE_TYPES
+    is_video = content_type.startswith("video/") or content_type in ALLOWED_VIDEO_TYPES
+    if not (is_image or is_video):
+        raise HTTPException(status_code=400, detail="Unsupported file type. Upload an image or video.")
+
+    data = await file.read()
+    max_bytes = (25 if is_video else 10) * 1024 * 1024
+    if len(data) > max_bytes:
+        raise HTTPException(
+            status_code=400,
+            detail=f"File too large. Max allowed is {'25MB' if is_video else '10MB'}.",
+        )
+
+    ext = Path(file.filename or "upload.bin").suffix.lower() or (".mp4" if is_video else ".jpg")
+    safe_name = f"{uuid.uuid4().hex[:12]}{ext}"
+    dest = UPLOAD_DIR / safe_name
+    dest.write_bytes(data)
+
+    return {
+        "url": f"/static/uploads/{safe_name}",
+        "media_type": "video" if is_video else "image",
+        "size_bytes": len(data),
+        "filename": file.filename or safe_name,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Food Hygiene & Preparation Checklist
+# ---------------------------------------------------------------------------
+
+DEFAULT_HYGIENE = {
+    "items": {
+        "clean_surface": False,
+        "handwashing": False,
+        "clean_utensils": False,
+        "ingredient_storage": False,
+        "safe_food_storage": False,
+        "packaging_clean": False,
+        "prep_date": False,
+        "best_before": False,
+        "allergen_disclosure": False,
+    },
+    "prep_date_value": "",
+    "best_before_value": "",
+    "allergen_notes": "",
+    "updated_at": "",
+}
+
+
+@app.get("/api/hygiene")
+async def get_hygiene():
+    db = get_db()
+    return db._data.get("hygiene", DEFAULT_HYGIENE)
+
+
+@app.put("/api/hygiene")
+async def update_hygiene(payload: Dict[str, Any]):
+    db = get_db()
+    current = db._data.get("hygiene", dict(DEFAULT_HYGIENE))
+    if "items" in payload and isinstance(payload["items"], dict):
+        current["items"] = {**DEFAULT_HYGIENE["items"], **payload["items"]}
+    for k in ("prep_date_value", "best_before_value", "allergen_notes", "updated_at"):
+        if k in payload:
+            current[k] = payload[k]
+    db._data["hygiene"] = current
+    db._save()
+    return current
+
+
+# ---------------------------------------------------------------------------
+# PWA Manifest & Service Worker (Root Scope)
+# ---------------------------------------------------------------------------
+
+@app.get("/manifest.json", include_in_schema=False)
+async def pwa_manifest():
+    return FileResponse(str(STATIC_DIR / "manifest.json"), media_type="application/manifest+json")
+
+
+@app.get("/sw.js", include_in_schema=False)
+async def pwa_sw():
+    return FileResponse(str(STATIC_DIR / "sw.js"), media_type="application/javascript")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    return FileResponse(str(STATIC_DIR / "img" / "vaani-logo.png"), media_type="image/png")

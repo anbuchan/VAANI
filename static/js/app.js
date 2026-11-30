@@ -80,13 +80,24 @@ class OnboardingManager {
       });
     });
 
-    document.querySelectorAll('#onboarding .lang-pill').forEach(pill => {
-      pill.addEventListener('click', () => {
-        document.querySelectorAll('#onboarding .lang-pill').forEach(p => p.classList.remove('is-selected'));
-        pill.classList.add('is-selected');
-        const lang = pill.dataset.lang || 'en';
+    document.querySelectorAll('#onboarding .lang-pill, #onboarding .lang-option-card').forEach(card => {
+      const selectLang = () => {
+        document.querySelectorAll('#onboarding .lang-pill, #onboarding .lang-option-card').forEach(p => {
+          p.classList.remove('is-selected', 'active');
+          if (p.hasAttribute('aria-checked')) p.setAttribute('aria-checked', 'false');
+        });
+        card.classList.add('is-selected');
+        if (card.hasAttribute('aria-checked')) card.setAttribute('aria-checked', 'true');
+        const radio = card.querySelector('input[type="radio"]');
+        if (radio) radio.checked = true;
+        const lang = card.dataset.lang || radio?.value || 'en';
         this.data.language = lang;
         if (window.i18n) window.i18n.setLanguage(lang);
+        this.app.syncLanguagePills(lang);
+      };
+      card.addEventListener('click', selectLang);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectLang(); }
       });
     });
   }
@@ -280,9 +291,28 @@ class VoiceAssistant {
 
     try {
       const plan = await this.app.agent.processInstruction(clean);
-      this.app.pendingActionPlan = plan;
       this.appendMessage('vaani', plan.response);
       this.speak(plan.response);
+
+      if (plan.directAction) {
+        this.setState('responding', 'Executing command...');
+        const act = plan.directAction;
+        if (act.type === 'OPEN_PROMOTIONS') {
+          this.app.promoStudio.launchFromVoice(act.productName);
+        } else if (act.type === 'OPEN_STOREFRONT') {
+          const bizId = this.app.entrepreneur?.business_id || 'biz-meera-001';
+          window.open(`/storefront/${bizId}`, '_blank');
+        } else if (act.type === 'CHANGE_LANGUAGE') {
+          if (window.i18n) window.i18n.setLanguage(act.lang);
+          this.app.syncLanguagePills(act.lang);
+        } else if (act.type === 'NAVIGATE' && act.screen) {
+          this.app.showScreen(act.screen);
+        }
+        setTimeout(() => this.setState('idle', 'Ready for next command'), 1200);
+        return;
+      }
+
+      this.app.pendingActionPlan = plan;
       this.showActionPlan(plan);
       this.setState('confirming', 'Please review & confirm');
     } catch (e) {
@@ -334,8 +364,15 @@ class VoiceAssistant {
     if (!this.synthesis || !text) return;
     try {
       if (this.synthesis.speaking) this.synthesis.cancel();
+      const targetLocale = this.app.getLangCode();
+      const voices = this.synthesis.getVoices() || [];
+      const langPrefix = targetLocale.split('-')[0];
+      const matchedVoice = voices.find(v => v.lang.toLowerCase().startsWith(langPrefix));
+      // Only speak if browser has a voice for the requested language (never pretend Tamil with an English voice)
+      if (!matchedVoice && langPrefix !== 'en') return;
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = this.app.getLangCode();
+      u.lang = targetLocale;
+      if (matchedVoice) u.voice = matchedVoice;
       u.rate = parseFloat(document.getElementById('voiceSpeed')?.value || '1');
       this.synthesis.speak(u);
     } catch (_) {}
@@ -346,9 +383,171 @@ class VoiceAssistant {
 // Product, Order, Inventory, Promotion Managers
 // ----------------------------------------------------------------------------
 class ProductManager {
-  constructor(app) { this.app = app; this.editingId = null; }
+  constructor(app) {
+    this.app = app;
+    this.editingId = null;
+    this.currentImageUrl = '';
+    this.currentVideoUrl = '';
+    this._mediaBound = false;
+  }
+
+  initMediaControls() {
+    if (this._mediaBound) return;
+    this._mediaBound = true;
+    const area = document.getElementById('imageUploadArea');
+    const fileInput = document.getElementById('productImageUpload');
+    const camInput = document.getElementById('productCameraInput');
+    const openCamBtn = document.getElementById('openCameraBtn');
+    const upBtn = document.getElementById('uploadPhotoBtn');
+    const replaceBtn = document.getElementById('replacePhotoBtn');
+    const vidInput = document.getElementById('productVideoUpload');
+    const remVidBtn = document.getElementById('removeVideoBtn');
+
+    if (area && fileInput) area.addEventListener('click', () => fileInput.click());
+    if (upBtn && fileInput) upBtn.addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+    if (openCamBtn && camInput) openCamBtn.addEventListener('click', (e) => { e.stopPropagation(); camInput.click(); });
+    if (replaceBtn && fileInput) replaceBtn.addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+
+    const handlePhotoSelect = async (file) => {
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        window.toast.show('Please select a valid image file.', 'error');
+        return;
+      }
+      await this._uploadAndAnalyzePhoto(file);
+    };
+
+    if (fileInput) fileInput.addEventListener('change', (e) => handlePhotoSelect(e.target.files?.[0]));
+    if (camInput) camInput.addEventListener('change', (e) => handlePhotoSelect(e.target.files?.[0]));
+
+    if (vidInput) {
+      vidInput.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('video/')) {
+          window.toast.show('Please upload a valid MP4 or WebM video.', 'error');
+          return;
+        }
+        if (file.size > 25 * 1024 * 1024) {
+          window.toast.show('Video exceeds 25MB limit.', 'error');
+          return;
+        }
+        await this._uploadVideo(file);
+      });
+    }
+    if (remVidBtn) {
+      remVidBtn.addEventListener('click', () => {
+        this.currentVideoUrl = '';
+        const vp = document.getElementById('productVideoPreview');
+        if (vp) { vp.src = ''; vp.classList.add('hidden'); }
+        remVidBtn.classList.add('hidden');
+        if (vidInput) vidInput.value = '';
+      });
+    }
+  }
+
+  async _uploadAndAnalyzePhoto(file) {
+    // Show instant local preview of original untouched photo
+    const localUrl = URL.createObjectURL(file);
+    this._showPhotoPreview(localUrl);
+    this._analyzeImageLocally(file, localUrl);
+
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const res = await fetch('/api/media/upload', { method: 'POST', body: fd });
+      if (!res.ok) throw new Error('Photo upload failed');
+      const data = await res.json();
+      this.currentImageUrl = data.url;
+      this._showPhotoPreview(data.url);
+      window.toast.show('Original product photo saved!', 'success');
+    } catch (e) {
+      window.toast.show(e.message, 'error');
+    }
+  }
+
+  _showPhotoPreview(url) {
+    const imgEl = document.getElementById('productImagePreview');
+    const phEl = document.getElementById('imageUploadPlaceholder');
+    const sidePrev = document.getElementById('productPreviewImg');
+    const repBtn = document.getElementById('replacePhotoBtn');
+    if (url) {
+      if (imgEl) { imgEl.src = url; imgEl.classList.remove('hidden'); }
+      if (phEl) phEl.classList.add('hidden');
+      if (sidePrev) sidePrev.src = url;
+      if (repBtn) repBtn.classList.remove('hidden');
+    } else {
+      if (imgEl) { imgEl.src = ''; imgEl.classList.add('hidden'); }
+      if (phEl) phEl.classList.remove('hidden');
+      if (sidePrev) sidePrev.src = '/static/img/placeholder-product.svg';
+      if (repBtn) repBtn.classList.add('hidden');
+    }
+  }
+
+  _analyzeImageLocally(file, url) {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = 24; c.height = 24;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, 24, 24);
+      const px = ctx.getImageData(0, 0, 24, 24).data;
+      let r = 0, g = 0, b = 0, n = px.length / 4;
+      for (let i = 0; i < px.length; i += 4) { r += px[i]; g += px[i+1]; b += px[i+2]; }
+      r = Math.round(r / n); g = Math.round(g / n); b = Math.round(b / n);
+
+      let tone = 'warm golden-brown';
+      let suggestedCat = 'Murukku';
+      if (r > 150 && g > 110 && b < 95) { tone = 'golden-amber (typical of crispy fried snacks)'; suggestedCat = 'Murukku'; }
+      else if (r > 130 && g < 100 && b < 90) { tone = 'rich caramel-brown (typical of traditional sweets)'; suggestedCat = 'Adhirasam'; }
+      else if (g > r && g > b) { tone = 'fresh herbal / green-toned'; suggestedCat = 'Other homemade snacks'; }
+      else if (r > 180 && g > 170 && b > 170) { tone = 'bright / light-packaged'; suggestedCat = 'Mixture'; }
+
+      const panel = document.getElementById('imageAnalysisPanel');
+      const details = document.getElementById('imageAnalysisDetails');
+      if (panel && details) {
+        panel.classList.remove('hidden');
+        details.innerHTML = `
+          <div>• <strong>Appearance &amp; Colour:</strong> ${tone}</div>
+          <div>• <strong>Suggested Category:</strong> ${suggestedCat} (you can change below)</div>
+          <div>• <strong>Packaging:</strong> Photo captured (${img.naturalWidth}×${img.naturalHeight}px). Please verify sealed/hygienic pack label.</div>
+        `;
+      }
+      const catEl = document.getElementById('productCategory');
+      if (catEl && !catEl.value) catEl.value = suggestedCat;
+      const descEl = document.getElementById('productDesc');
+      if (descEl && !descEl.value.trim()) {
+        const pname = document.getElementById('productName')?.value?.trim() || suggestedCat;
+        descEl.value = `Freshly prepared ${pname} with ${tone} finish, hygienically packed.`;
+      }
+    };
+    img.src = url;
+  }
+
+  async _uploadVideo(file) {
+    const prog = document.getElementById('videoUploadProgress');
+    const vp = document.getElementById('productVideoPreview');
+    const remBtn = document.getElementById('removeVideoBtn');
+    if (prog) { prog.classList.remove('hidden'); prog.textContent = `Uploading ${file.name}...`; }
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const res = await fetch('/api/media/upload', { method: 'POST', body: fd });
+      if (!res.ok) throw new Error('Video upload failed');
+      const data = await res.json();
+      this.currentVideoUrl = data.url;
+      if (prog) prog.classList.add('hidden');
+      if (vp) { vp.src = data.url; vp.classList.remove('hidden'); }
+      if (remBtn) remBtn.classList.remove('hidden');
+      window.toast.show('Preparation video attached!', 'success');
+    } catch (e) {
+      if (prog) prog.classList.add('hidden');
+      window.toast.show(e.message, 'error');
+    }
+  }
 
   async load() {
+    this.initMediaControls();
     try {
       const products = await this.app.api.get('/products');
       this.app.products = Array.isArray(products) ? products : (products.products || []);
@@ -368,39 +567,68 @@ class ProductManager {
       return;
     }
     if (empty) empty.hidden = true;
-    grid.innerHTML = list.map(p => `
-      <article class="product-card" style="background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 16px rgba(107,45,139,.08);display:flex;flex-direction:column;gap:8px;">
+    grid.innerHTML = list.map(p => {
+      const hasRealImg = p.image && !p.image.includes('placeholder') && (p.image.startsWith('/static/uploads/') || p.image.startsWith('data:') || p.image.startsWith('http'));
+      const thumb = hasRealImg ? `<img src="${p.image}" alt="${p.name}" style="width:100%;height:140px;object-fit:cover;border-radius:10px;">` : '';
+      return `
+      <article class="product-card" style="background:#fff;border-radius:16px;padding:16px;border:1px solid #E7E5E4;box-shadow:0 4px 16px rgba(20,20,22,.04);display:flex;flex-direction:column;gap:8px;">
+        ${thumb}
         <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-          <span style="font-size:.75rem;background:#F3E5F5;color:#6B2D8B;padding:3px 10px;border-radius:20px;font-weight:600;">${p.category || 'Product'}</span>
-          <span style="font-size:.78rem;color:${p.stock <= 5 ? '#E8456A' : '#4CAF50'};font-weight:600;">${p.stock} ${p.unit || 'units'}</span>
+          <span style="font-size:.75rem;background:#F5F3FF;color:#6D28D9;padding:3px 10px;border-radius:20px;font-weight:600;">${p.category || 'Product'}</span>
+          <span style="font-size:.78rem;color:${p.stock <= 5 ? '#DC2626' : '#10B981'};font-weight:600;">${p.stock} ${p.unit || 'units'}</span>
         </div>
-        <h3 style="margin:4px 0 0;font-size:1.05rem;color:#2D2D2D;">${p.name}</h3>
-        <p style="margin:0;font-size:.85rem;color:#555;flex:1;">${p.description || ''}</p>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid #f0e8f5;">
+        <h3 style="margin:4px 0 0;font-size:1.05rem;color:#1C1917;">${p.name}</h3>
+        <p style="margin:0;font-size:.85rem;color:#57534E;flex:1;">${p.description || ''}</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid #F5F5F4;">
           <div>
-            <strong style="font-size:1.1rem;color:#6B2D8B;">₹${p.price}</strong>
-            <div style="font-size:.72rem;color:#777;">Min: ₹${p.min_price ?? p.price}</div>
+            <strong style="font-size:1.1rem;color:#6D28D9;">₹${p.price}</strong>
+            <div style="font-size:.72rem;color:#78716C;">Min: ₹${p.min_price ?? p.price}</div>
           </div>
           <div style="display:flex;gap:6px;">
             <button class="btn btn--ghost btn--xs" data-action="edit-product" data-id="${p.id}">Edit</button>
-            <button class="btn btn--ghost btn--xs" data-action="delete-product" data-id="${p.id}" style="color:#E8456A;">Delete</button>
+            <button class="btn btn--ghost btn--xs" data-action="delete-product" data-id="${p.id}" style="color:#DC2626;">Delete</button>
           </div>
         </div>
       </article>
-    `).join('');
+    `;
+    }).join('');
   }
 
   openForm(product = null) {
+    this.initMediaControls();
     this.editingId = product ? product.id : null;
+    this.currentImageUrl = product?.image || '';
+    this.currentVideoUrl = product?.video_url || '';
+
     const title = document.getElementById('productFormTitle');
     if (title) title.textContent = product ? `Edit ${product.name}` : 'Add New Product';
     const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
     setVal('productName', product?.name || '');
     setVal('productDesc', product?.description || '');
-    setVal('productCategory', product?.category || 'Snacks');
+    setVal('productCategory', product?.category || '');
     setVal('productPrice', product?.price || '');
     setVal('productMinPrice', product?.min_price || '');
     setVal('productStock', product?.stock ?? '');
+
+    const prevName = document.getElementById('productPreviewName');
+    const prevPrice = document.getElementById('productPreviewPrice');
+    if (prevName) prevName.textContent = product?.name || 'Product Name';
+    if (prevPrice) prevPrice.textContent = product?.price ? `₹${product.price}` : '₹0';
+
+    const hasRealImg = this.currentImageUrl && !this.currentImageUrl.includes('placeholder');
+    this._showPhotoPreview(hasRealImg ? this.currentImageUrl : '');
+    document.getElementById('imageAnalysisPanel')?.classList.add('hidden');
+
+    const vp = document.getElementById('productVideoPreview');
+    const remVid = document.getElementById('removeVideoBtn');
+    if (this.currentVideoUrl && vp) {
+      vp.src = this.currentVideoUrl; vp.classList.remove('hidden');
+      remVid?.classList.remove('hidden');
+    } else if (vp) {
+      vp.src = ''; vp.classList.add('hidden');
+      remVid?.classList.add('hidden');
+    }
+
     const avail = document.getElementById('productAvailable');
     if (avail) avail.checked = product ? product.available !== false : true;
     this.app.showScreen('product-form');
@@ -412,7 +640,7 @@ class ProductManager {
     const minPriceRaw = document.getElementById('productMinPrice')?.value;
     const min_price = minPriceRaw ? parseFloat(minPriceRaw) : Math.round(price * 0.85);
     const stock = parseInt(document.getElementById('productStock')?.value || '0', 10);
-    const category = document.getElementById('productCategory')?.value || 'Snacks';
+    const category = document.getElementById('productCategory')?.value || 'Other homemade snacks';
     const description = document.getElementById('productDesc')?.value?.trim() || `Homemade ${name} crafted with care.`;
     const available = document.getElementById('productAvailable')?.checked ?? true;
 
@@ -425,7 +653,13 @@ class ProductManager {
       return;
     }
 
-    const payload = { name, description, category, price, min_price, stock: Math.max(0, stock), available };
+    const payload = {
+      name, description, category, price, min_price,
+      stock: Math.max(0, stock),
+      image: this.currentImageUrl || '',
+      video_url: this.currentVideoUrl || '',
+      available,
+    };
     try {
       if (this.editingId) {
         await this.app.api.put(`/products/${this.editingId}`, payload);
@@ -576,26 +810,117 @@ class PromotionStudio {
   constructor(app) {
     this.app = app;
     this.lastPoster = null;
+    this._bound = false;
+  }
+
+  initControls() {
+    if (this._bound) return;
+    this._bound = true;
+    const sel = document.getElementById('promoProductSelect');
+    if (sel) sel.addEventListener('change', () => this.syncEditorFromSelected());
+
+    ['promoHeadlineInput', 'promoPriceInput', 'promoDescInput'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', () => {
+        if (this.lastPoster) this.drawCanvas(this.lastPoster);
+      });
+    });
+
+    const quickUp = document.getElementById('promoQuickPhotoUpload');
+    if (quickUp) {
+      quickUp.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        const pid = document.getElementById('promoProductSelect')?.value;
+        if (!file || !pid) return;
+        const fd = new FormData();
+        fd.append('file', file);
+        try {
+          const res = await fetch('/api/media/upload', { method: 'POST', body: fd });
+          if (!res.ok) throw new Error('Photo upload failed');
+          const data = await res.json();
+          await this.app.api.put(`/products/${pid}`, { image: data.url });
+          await this.app.productMgr.load();
+          this.populateProducts();
+          document.getElementById('promoProductSelect').value = pid;
+          this.syncEditorFromSelected();
+          window.toast.show('Original product photo saved to product & poster!', 'success');
+          await this.generate();
+        } catch (err) {
+          window.toast.show(err.message, 'error');
+        }
+      });
+    }
   }
 
   populateProducts() {
+    this.initControls();
     const sel = document.getElementById('promoProductSelect');
     if (!sel) return;
+    const prevVal = sel.value;
     sel.innerHTML = (this.app.products || []).map(p =>
       `<option value="${p.id}">${p.name} (₹${p.price})</option>`
     ).join('');
+    if (prevVal && (this.app.products || []).some(p => p.id === prevVal)) {
+      sel.value = prevVal;
+    }
+    this.syncEditorFromSelected();
+  }
+
+  syncEditorFromSelected() {
+    const pid = document.getElementById('promoProductSelect')?.value;
+    const prod = (this.app.products || []).find(p => p.id === pid);
+    if (!prod) return;
+    const h = document.getElementById('promoHeadlineInput');
+    const pr = document.getElementById('promoPriceInput');
+    const d = document.getElementById('promoDescInput');
+    if (h) h.value = `Fresh Homemade ${prod.name}`;
+    if (pr) pr.value = `₹${prod.price}`;
+    if (d) d.value = prod.description || '';
+
+    const hasRealPhoto = prod.image && !prod.image.includes('placeholder') && (prod.image.startsWith('/static/uploads/') || prod.image.startsWith('data:') || prod.image.startsWith('http'));
+    const alertEl = document.getElementById('promoNoPhotoAlert');
+    if (alertEl) alertEl.classList.toggle('hidden', Boolean(hasRealPhoto));
+  }
+
+  async launchFromVoice(productName) {
+    await this.app.productMgr.load();
+    this.app.showScreen('promotions');
+    this.populateProducts();
+    if (!productName) return;
+
+    const matches = (this.app.products || []).filter(p =>
+      p.name.toLowerCase().includes(productName.toLowerCase())
+    );
+    if (matches.length > 1) {
+      window.toast.show(`Found ${matches.length} matching "${productName}" products — please pick one from the dropdown.`, 'info');
+    }
+    if (matches.length >= 1) {
+      const withPhoto = matches.find(p => p.image && !p.image.includes('placeholder') && (p.image.startsWith('/static/uploads/') || p.image.startsWith('data:') || p.image.startsWith('http')));
+      const chosen = withPhoto || matches[0];
+      const sel = document.getElementById('promoProductSelect');
+      if (sel) sel.value = chosen.id;
+      this.syncEditorFromSelected();
+      await this.generate();
+    } else {
+      window.toast.show(`No "${productName}" product found yet — select a product or add one first.`, 'warning');
+    }
   }
 
   async generate() {
+    this.initControls();
     const productId = document.getElementById('promoProductSelect')?.value;
     if (!productId) {
       window.toast.show('Please add or select a product first.', 'warning');
       return;
     }
     const template = document.querySelector('.template-card.is-selected')?.dataset?.template || 'festive';
-    const lang = document.querySelector('[name="promo_lang"]:checked')?.value || 'Tamil';
+    const langPill = document.querySelector('#promotions .lang-pill.active, #promotions .lang-pill.is-active');
+    const langMap = { en: 'English', ta: 'Tamil', hi: 'Hindi', kn: 'Kannada', ml: 'Malayalam', te: 'Telugu' };
+    const lang = langMap[langPill?.dataset?.lang] || 'English';
     try {
       const poster = await this.app.api.post('/promotions/poster', { product_id: productId, template, language: lang });
+      const prod = (this.app.products || []).find(p => p.id === productId);
+      if (prod) poster.product_image = prod.image || poster.image_url || '';
       this.lastPoster = poster;
       this.drawCanvas(poster);
       window.toast.show('Promotional poster generated!', 'success');
@@ -605,6 +930,8 @@ class PromotionStudio {
   }
 
   drawCanvas(poster) {
+    const previewWrap = document.getElementById('posterPreview');
+    if (previewWrap) previewWrap.classList.remove('hidden');
     const canvas = document.getElementById('posterCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -613,45 +940,80 @@ class PromotionStudio {
     const content = poster.content || poster;
     const design = poster.design || poster;
 
-    ctx.fillStyle = design.background || '#6B2D8B';
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#FDF8F3';
-    ctx.fillRect(24, 24, w - 48, h - 48);
+    const headline = document.getElementById('promoHeadlineInput')?.value?.trim() || content.headline || content.product_name || 'Murukku';
+    const priceVal = document.getElementById('promoPriceInput')?.value?.trim() || content.price || '₹150';
+    const descVal = document.getElementById('promoDescInput')?.value?.trim() || content.description || 'Freshly prepared with traditional care!';
 
-    ctx.fillStyle = '#6B2D8B';
-    ctx.fillRect(24, 24, w - 48, 130);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 28px Poppins, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(content.business_name || 'Meera Homemade Snacks', w / 2, 85);
-    ctx.font = '16px Inter, sans-serif';
-    ctx.fillStyle = '#F4C842';
-    ctx.fillText('WOMEN-LED LOCAL BUSINESS · POWERED BY VAANI', w / 2, 122);
+    const paintText = (loadedImg = null) => {
+      ctx.fillStyle = design.background || '#141416';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#FAF8F5';
+      ctx.fillRect(24, 24, w - 48, h - 48);
 
-    ctx.fillStyle = '#2D2D2D';
-    ctx.font = 'bold 42px Poppins, sans-serif';
-    ctx.fillText(content.product_name || 'Murukku', w / 2, 270);
+      ctx.fillStyle = '#141416';
+      ctx.fillRect(24, 24, w - 48, 110);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 26px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(content.business_name || 'Meera Homemade Snacks', w / 2, 74);
+      ctx.font = '14px Inter, sans-serif';
+      ctx.fillStyle = '#C4B5FD';
+      ctx.fillText('WOMEN-LED LOCAL BUSINESS · POWERED BY VAANI', w / 2, 108);
 
-    ctx.fillStyle = '#E8456A';
-    ctx.beginPath();
-    ctx.roundRect(w / 2 - 110, 310, 220, 74, 37);
-    ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 34px Poppins, sans-serif';
-    const priceText = String(content.price || '₹150').startsWith('₹') ? content.price : `₹${content.price}`;
-    ctx.fillText(priceText, w / 2, 358);
+      if (loadedImg) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(130, 152, 340, 220, 16);
+        ctx.clip();
+        ctx.drawImage(loadedImg, 130, 152, 340, 220);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#F5F3FF';
+        ctx.beginPath();
+        ctx.roundRect(130, 152, 340, 220, 16);
+        ctx.fill();
+        ctx.fillStyle = '#6D28D9';
+        ctx.font = '600 16px Inter, sans-serif';
+        ctx.fillText('Upload your real product photo above', w / 2, 268);
+      }
 
-    ctx.fillStyle = '#444444';
-    ctx.font = '20px Inter, sans-serif';
-    const desc = content.headline || 'Freshly prepared with traditional care!';
-    ctx.fillText(desc.slice(0, 44), w / 2, 455);
-    if (desc.length > 44) ctx.fillText(desc.slice(44, 88), w / 2, 488);
+      ctx.fillStyle = '#1C1917';
+      ctx.font = 'bold 34px Poppins, sans-serif';
+      ctx.fillText(headline.slice(0, 32), w / 2, 424);
 
-    ctx.fillStyle = '#4CAF50';
-    ctx.fillRect(60, 590, w - 120, 76);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 22px Inter, sans-serif';
-    ctx.fillText(content.cta || 'Order Now via VAANI Store', w / 2, 636);
+      ctx.fillStyle = '#7C3AED';
+      ctx.beginPath();
+      ctx.roundRect(w / 2 - 105, 446, 210, 62, 31);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 30px Poppins, sans-serif';
+      const priceText = String(priceVal).startsWith('₹') ? priceVal : `₹${priceVal}`;
+      ctx.fillText(priceText, w / 2, 487);
+
+      ctx.fillStyle = '#57534E';
+      ctx.font = '18px Inter, sans-serif';
+      ctx.fillText(descVal.slice(0, 48), w / 2, 550);
+      if (descVal.length > 48) ctx.fillText(descVal.slice(48, 96), w / 2, 578);
+
+      ctx.fillStyle = '#10B981';
+      ctx.beginPath();
+      ctx.roundRect(60, 624, w - 120, 68, 14);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 20px Inter, sans-serif';
+      ctx.fillText(content.cta || 'Order Now via VAANI Store', w / 2, 665);
+    };
+
+    const imgUrl = poster.product_image || poster.image_url || '';
+    const isReal = imgUrl && !imgUrl.includes('placeholder') && (imgUrl.startsWith('/static/uploads/') || imgUrl.startsWith('data:') || imgUrl.startsWith('http'));
+    if (isReal) {
+      const im = new Image();
+      im.onload = () => paintText(im);
+      im.onerror = () => paintText(null);
+      im.src = imgUrl;
+    } else {
+      paintText(null);
+    }
   }
 
   download() {
@@ -676,6 +1038,72 @@ class PromotionStudio {
   }
 }
 
+class HygieneManager {
+  constructor(app) {
+    this.app = app;
+    this._bound = false;
+  }
+
+  initControls() {
+    if (this._bound) return;
+    this._bound = true;
+    document.querySelectorAll('#hygieneItemsGrid input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', () => this.updateCount());
+    });
+    const saveBtn = document.getElementById('saveHygieneBtn');
+    if (saveBtn) saveBtn.addEventListener('click', () => this.save());
+  }
+
+  updateCount() {
+    const boxes = [...document.querySelectorAll('#hygieneItemsGrid input[type="checkbox"]')];
+    const remaining = boxes.filter(b => !b.checked).length;
+    const badge = document.getElementById('hygieneIncompleteCount');
+    if (badge) {
+      badge.textContent = remaining === 0 ? 'All 9 items checked' : `${remaining} item(s) remaining`;
+      badge.style.background = remaining === 0 ? '#ECFDF5' : '#FEF3C7';
+      badge.style.color = remaining === 0 ? '#047857' : '#B45309';
+    }
+  }
+
+  async load() {
+    this.initControls();
+    try {
+      const data = await this.app.api.get('/hygiene');
+      const items = data.items || {};
+      document.querySelectorAll('#hygieneItemsGrid input[data-hygiene]').forEach(cb => {
+        cb.checked = Boolean(items[cb.dataset.hygiene]);
+      });
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setV('hygienePrepDate', data.prep_date_value);
+      setV('hygieneBestBefore', data.best_before_value);
+      setV('hygieneAllergens', data.allergen_notes);
+      this.updateCount();
+    } catch (_) {}
+  }
+
+  async save() {
+    const items = {};
+    document.querySelectorAll('#hygieneItemsGrid input[data-hygiene]').forEach(cb => {
+      items[cb.dataset.hygiene] = cb.checked;
+    });
+    const payload = {
+      items,
+      prep_date_value: document.getElementById('hygienePrepDate')?.value || '',
+      best_before_value: document.getElementById('hygieneBestBefore')?.value || '',
+      allergen_notes: document.getElementById('hygieneAllergens')?.value || '',
+      updated_at: new Date().toISOString(),
+    };
+    try {
+      await this.app.api.put('/hygiene', payload);
+      localStorage.setItem('vaani_hygiene', JSON.stringify(payload));
+      this.updateCount();
+      window.toast.show('Food hygiene checklist saved!', 'success');
+    } catch (e) {
+      window.toast.show('Could not save hygiene checklist: ' + e.message, 'error');
+    }
+  }
+}
+
 // ----------------------------------------------------------------------------
 // Main Application Controller
 // ----------------------------------------------------------------------------
@@ -690,18 +1118,21 @@ class VAANIApp {
     this.orderMgr = new OrderManager(this);
     this.inventoryMgr = new InventoryManager(this);
     this.promoStudio = new PromotionStudio(this);
+    this.hygieneMgr = new HygieneManager(this);
 
     this.entrepreneur = null;
     this.products = [];
     this.orders = [];
     this.pendingActionPlan = null;
     this.currentScreen = 'welcome';
+    this._deferredPrompt = null;
   }
 
   async init() {
     this.characterManager.renderAllPlaceholders();
     this.onboarding.init();
     this._bindGlobalEvents();
+    this._initPWA();
 
     const saved = localStorage.getItem('vaani_profile');
     if (saved) {
@@ -730,6 +1161,38 @@ class VAANIApp {
     } else {
       this.showScreen('welcome');
     }
+  }
+
+  _initPWA() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+    const installBtn = document.getElementById('pwaInstallBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      this._deferredPrompt = e;
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!this._deferredPrompt) return;
+        this._deferredPrompt.prompt();
+        await this._deferredPrompt.userChoice;
+        this._deferredPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+    }
+  }
+
+  syncLanguagePills(lang) {
+    document.querySelectorAll('.lang-pill[data-lang], .lang-option-card[data-lang]').forEach(p => {
+      const isMatch = p.dataset.lang === lang;
+      p.classList.toggle('active', isMatch);
+      p.classList.toggle('is-active', isMatch);
+      p.classList.toggle('is-selected', isMatch);
+      if (p.hasAttribute('aria-pressed')) p.setAttribute('aria-pressed', String(isMatch));
+      if (p.hasAttribute('aria-checked')) p.setAttribute('aria-checked', String(isMatch));
+    });
   }
 
   getLangCode() {
@@ -761,7 +1224,7 @@ class VAANIApp {
 
     if (screenId === 'products') this.productMgr.load();
     if (screenId === 'orders') this.orderMgr.load();
-    if (screenId === 'inventory') this.inventoryMgr.load();
+    if (screenId === 'inventory') { this.inventoryMgr.load(); this.hygieneMgr.load(); }
     if (screenId === 'promotions') this.promoStudio.populateProducts();
     if (screenId === 'insights') this.loadInsights();
     if (screenId === 'discovery') this.loadDiscovery();

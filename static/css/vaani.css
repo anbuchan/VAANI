@@ -5684,3 +5684,87 @@ html, body, #appBody {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* ============================================================================
+   UPGRADE: LANGUAGE CARDS, PHOTO/VIDEO UPLOAD & HYGIENE CHECKLIST
+   ============================================================================ */
+.lang-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+@media (max-width: 640px) {
+  .lang-selector-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.lang-option-card {
+  background: #FFFFFF;
+  border: 1.5px solid #E7E5E4;
+  border-radius: 14px;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.lang-option-card:hover {
+  transform: translateY(-2px);
+  border-color: #8B5CF6;
+  box-shadow: 0 6px 16px rgba(139, 92, 246, 0.12);
+}
+.lang-option-card.is-selected {
+  background: #F5F3FF;
+  border-color: #7C3AED;
+  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.16);
+}
+.lang-option-card__badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #141416;
+  color: #C4B5FD;
+}
+.lang-option-card__name { font-weight: 700; font-size: 0.92rem; color: #1C1917; }
+.lang-option-card__native { font-size: 0.85rem; color: #57534E; }
+
+.image-upload-area {
+  border: 2px dashed #C4B5FD;
+  border-radius: 14px;
+  padding: 18px;
+  text-align: center;
+  background: #FAF8F5;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.image-upload-area:hover { border-color: #7C3AED; background: #F5F3FF; }
+.image-upload-area__preview {
+  max-height: 220px;
+  width: auto;
+  max-width: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+  margin: 0 auto;
+  display: block;
+}
+
+.hygiene-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #FAF8F5;
+  border: 1px solid #E7E5E4;
+  font-size: 0.86rem;
+  color: #1C1917;
+  cursor: pointer;
+}
+.hygiene-item input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #7C3AED;
+}

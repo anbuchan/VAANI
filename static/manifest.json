@@ -1,0 +1,25 @@
+{
+  "name": "VAANI – AI Business Partner for Women Entrepreneurs",
+  "short_name": "VAANI",
+  "description": "Multilingual voice-first AI business assistant for Indian women entrepreneurs.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#141416",
+  "theme_color": "#7C3AED",
+  "icons": [
+    {
+      "src": "/static/img/vaani-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/img/vaani-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

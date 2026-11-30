@@ -9,8 +9,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>VAANI – Your AI Business Partner</title>
 
-  <!-- SVG Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236B21A8'/><path d='M8 10 L16 22 L24 10' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='16' cy='16' r='4' fill='%23F9A8D4' opacity='0.8'/><path d='M13 24 Q16 28 19 24' stroke='white' stroke-width='1.5' fill='none' stroke-linecap='round'/></svg>">
+  <!-- SVG Favicon & PWA Manifest -->
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/static/img/vaani-logo.png">
 
   <!-- Preconnect for fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -189,7 +190,8 @@
       <img src="/static/img/vaani-logo.png" alt="VAANI logo" class="vaani-brand-logo" width="40" height="40" />
       <span class="vaani-brand-text">VAANI</span>
     </div>
-    <div class="welcome__header-actions">
+    <div class="welcome__header-actions" style="display:flex;align-items:center;gap:10px;">
+      <button class="btn btn--lavender-pill btn--sm hidden" id="pwaInstallBtn" type="button" aria-label="Install VAANI App">Install App</button>
       <button class="btn btn--ghost btn--sm" data-action="skip-to-login" aria-label="Sign in to existing account" data-i18n="welcome.signin">Sign In</button>
     </div>
   </header>
@@ -411,39 +413,39 @@
     <h2 class="onboarding__title" id="step4-title" data-i18n="onboarding.step4.title">Which language do you prefer?</h2>
     <p class="onboarding__desc" data-i18n="onboarding.step4.desc">VAANI will talk to you and show information in your chosen language.</p>
     <div class="lang-selector-grid" role="radiogroup" aria-label="Language preference">
-      <label class="lang-option-card">
+      <label class="lang-option-card is-selected" data-lang="en" tabindex="0" role="radio" aria-checked="true">
         <input type="radio" name="preferred_lang" value="en" class="sr-only" checked>
-        <span class="lang-option-card__flag" aria-hidden="true">🇬🇧</span>
+        <span class="lang-option-card__badge">EN</span>
         <span class="lang-option-card__name">English</span>
         <span class="lang-option-card__native">English</span>
       </label>
-      <label class="lang-option-card">
+      <label class="lang-option-card" data-lang="ta" tabindex="0" role="radio" aria-checked="false">
         <input type="radio" name="preferred_lang" value="ta" class="sr-only">
-        <span class="lang-option-card__flag" aria-hidden="true">🇮🇳</span>
+        <span class="lang-option-card__badge">TA</span>
         <span class="lang-option-card__name">Tamil</span>
         <span class="lang-option-card__native">தமிழ்</span>
       </label>
-      <label class="lang-option-card">
+      <label class="lang-option-card" data-lang="hi" tabindex="0" role="radio" aria-checked="false">
         <input type="radio" name="preferred_lang" value="hi" class="sr-only">
-        <span class="lang-option-card__flag" aria-hidden="true">🇮🇳</span>
+        <span class="lang-option-card__badge">HI</span>
         <span class="lang-option-card__name">Hindi</span>
         <span class="lang-option-card__native">हिंदी</span>
       </label>
-      <label class="lang-option-card">
+      <label class="lang-option-card" data-lang="kn" tabindex="0" role="radio" aria-checked="false">
         <input type="radio" name="preferred_lang" value="kn" class="sr-only">
-        <span class="lang-option-card__flag" aria-hidden="true">🇮🇳</span>
+        <span class="lang-option-card__badge">KN</span>
         <span class="lang-option-card__name">Kannada</span>
         <span class="lang-option-card__native">ಕನ್ನಡ</span>
       </label>
-      <label class="lang-option-card">
+      <label class="lang-option-card" data-lang="ml" tabindex="0" role="radio" aria-checked="false">
         <input type="radio" name="preferred_lang" value="ml" class="sr-only">
-        <span class="lang-option-card__flag" aria-hidden="true">🇮🇳</span>
+        <span class="lang-option-card__badge">ML</span>
         <span class="lang-option-card__name">Malayalam</span>
         <span class="lang-option-card__native">മലയാളം</span>
       </label>
-      <label class="lang-option-card">
+      <label class="lang-option-card" data-lang="te" tabindex="0" role="radio" aria-checked="false">
         <input type="radio" name="preferred_lang" value="te" class="sr-only">
-        <span class="lang-option-card__flag" aria-hidden="true">🇮🇳</span>
+        <span class="lang-option-card__badge">TE</span>
         <span class="lang-option-card__name">Telugu</span>
         <span class="lang-option-card__native">తెలుగు</span>
       </label>
@@ -947,17 +949,39 @@
     </aside>
 
     <form class="product-form" id="productFormEl" novalidate aria-label="Product details form" data-action="submit-product">
-      <!-- Image Upload -->
+      <!-- Image Upload (Camera + File + Original Preservation + Image Understanding) -->
       <div class="form-group">
-        <label class="form-label" for="productImageUpload" data-i18n="product_form.image">Product Photo</label>
+        <label class="form-label" for="productImageUpload" data-i18n="product_form.image">Product Photo (Original)</label>
+        <div class="photo-actions-row" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button type="button" class="btn btn--secondary btn--sm" id="openCameraBtn"><i data-lucide="camera" data-size="16"></i> Open Camera</button>
+          <button type="button" class="btn btn--ghost btn--sm" id="uploadPhotoBtn"><i data-lucide="upload" data-size="16"></i> Upload Photo</button>
+          <button type="button" class="btn btn--ghost btn--sm hidden" id="replacePhotoBtn">Retake / Replace</button>
+        </div>
         <div class="image-upload-area" id="imageUploadArea" role="button" tabindex="0" aria-label="Click to upload product image">
-          <input type="file" id="productImageUpload" name="product_image" accept="image/*" capture="environment" class="sr-only" aria-label="Upload product image">
+          <input type="file" id="productImageUpload" name="product_image" accept="image/*" class="sr-only" aria-label="Upload product image">
+          <input type="file" id="productCameraInput" accept="image/*" capture="environment" class="sr-only" aria-label="Capture product photo with camera">
           <div class="image-upload-area__placeholder" id="imageUploadPlaceholder">
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#6B21A8" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-            <span data-i18n="product_form.image_upload">Tap to add photo</span>
+            <span data-i18n="product_form.image_upload">Tap to add real product photo</span>
           </div>
           <img id="productImagePreview" src="" alt="" class="image-upload-area__preview hidden">
         </div>
+        <div id="imageAnalysisPanel" class="hidden" style="margin-top:10px;padding:12px;border-radius:12px;background:#F5F3FF;border:1px solid #DDD6FE;font-size:0.84rem;">
+          <strong style="color:#6D28D9;display:block;margin-bottom:6px;">Local Photo Heuristic Suggestions (Editable — Canvas colour/brightness)</strong>
+          <div id="imageAnalysisDetails" style="color:#444;line-height:1.5;"></div>
+          <div style="margin-top:6px;font-size:0.78rem;color:#57534E;">Note: Packet weight, dimensions, and exact pack size cannot be reliably measured from a photo—please confirm those details below.</div>
+        </div>
+      </div>
+
+      <!-- Optional Product-Making Video Upload -->
+      <div class="form-group">
+        <label class="form-label" for="productVideoUpload">Preparation Video (Optional · MP4/WebM, max 25MB)</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="file" id="productVideoUpload" accept="video/mp4,video/webm,video/quicktime,video/ogg" class="form-input" style="max-width:340px;">
+          <button type="button" class="btn btn--ghost btn--xs hidden" id="removeVideoBtn">Remove Video</button>
+        </div>
+        <div id="videoUploadProgress" class="hidden" style="margin-top:6px;font-size:0.82rem;color:#6D28D9;">Uploading video...</div>
+        <video id="productVideoPreview" class="hidden" controls style="margin-top:8px;width:100%;max-height:220px;border-radius:12px;background:#141416;"></video>
       </div>
 
       <!-- Product Name -->
@@ -988,11 +1012,17 @@
         <label class="form-label" for="productCategory" data-i18n="product_form.category">Category</label>
         <select class="form-input form-select" id="productCategory" name="product_category" aria-required="true">
           <option value="" data-i18n="product_form.category_ph">Select a category</option>
-          <option value="food" data-i18n="biz.food">Food & Tiffin</option>
-          <option value="bakery" data-i18n="biz.bakery">Bakery & Sweets</option>
-          <option value="boutique" data-i18n="biz.boutique">Boutique & Fashion</option>
-          <option value="crafts" data-i18n="biz.crafts">Crafts & Handicrafts</option>
-          <option value="rural" data-i18n="biz.rural">Rural & Agri Products</option>
+          <option value="Murukku">Murukku</option>
+          <option value="Adhirasam">Adhirasam</option>
+          <option value="Mixture">Mixture</option>
+          <option value="Thattai">Thattai</option>
+          <option value="Seedai">Seedai</option>
+          <option value="Other homemade snacks">Other homemade snacks</option>
+          <option value="food" data-i18n="biz.food">Food &amp; Tiffin</option>
+          <option value="bakery" data-i18n="biz.bakery">Bakery &amp; Sweets</option>
+          <option value="boutique" data-i18n="biz.boutique">Boutique &amp; Fashion</option>
+          <option value="crafts" data-i18n="biz.crafts">Crafts &amp; Handicrafts</option>
+          <option value="rural" data-i18n="biz.rural">Rural &amp; Agri Products</option>
         </select>
       </div>
 
@@ -1224,6 +1254,34 @@
     </ul>
   </section>
 
+  <!-- Food Hygiene & Preparation Checklist -->
+  <section class="hygiene-card" id="hygieneChecklistCard" aria-label="Food hygiene and preparation checklist" style="margin-top:24px;background:#fff;border:1px solid #E7E5E4;border-radius:16px;padding:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+      <h3 class="section-title" style="margin:0;"><i data-lucide="check-circle" data-size="18"></i> Food Hygiene &amp; Preparation Checklist</h3>
+      <span id="hygieneIncompleteCount" style="font-size:0.8rem;font-weight:600;padding:4px 10px;border-radius:999px;background:#FEF3C7;color:#B45309;">9 items remaining</span>
+    </div>
+    <p style="font-size:0.82rem;color:#57534E;margin-bottom:14px;">
+      Educational aid only — not a food-safety certification or regulatory guarantee. Please verify applicable FSSAI registration/hygiene requirements for your food business.
+    </p>
+    <div id="hygieneItemsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px;">
+      <label class="hygiene-item"><input type="checkbox" data-hygiene="clean_surface"> Clean preparation surface</label>
+      <label class="hygiene-item"><input type="checkbox" data-hygiene="handwashing"> Handwashing before preparation</label>
+      <label class="hygiene-item"><input type="checkbox" data-hygiene="clean_utensils"> Clean utensils &amp; equipment</label>
+      <label class="hygiene-item"><input type="checkbox" data-hygiene="ingredient_storage"> Safe ingredient storage</label>
+      <label class="hygiene-item"><input type="checkbox" data-hygiene="safe_food_storage"> Safe cooked food storage</label>
+      <label class="hygiene-item"><input type="checkbox" data-hygiene="packaging_clean"> Packaging cleanliness</label>
+      <label class="hygiene-item"><input type="checkbox" data-hygiene="prep_date"> Preparation date labelled</label>
+      <label class="hygiene-item"><input type="checkbox" data-hygiene="best_before"> Best-before / expiry info</label>
+      <label class="hygiene-item"><input type="checkbox" data-hygiene="allergen_disclosure"> Allergen disclosure (nuts, sesame, etc.)</label>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px;">
+      <div><label class="form-label" for="hygienePrepDate">Preparation Date</label><input type="date" id="hygienePrepDate" class="form-input"></div>
+      <div><label class="form-label" for="hygieneBestBefore">Best Before</label><input type="date" id="hygieneBestBefore" class="form-input"></div>
+      <div><label class="form-label" for="hygieneAllergens">Allergen Notes</label><input type="text" id="hygieneAllergens" class="form-input" placeholder="e.g. Contains peanuts, sesame"></div>
+    </div>
+    <button type="button" class="btn btn--primary btn--sm" id="saveHygieneBtn">Save Hygiene Checklist</button>
+  </section>
+
 </section><!-- /inventory -->
 
 
@@ -1304,6 +1362,18 @@
         <button class="lang-pill" data-lang="hi" aria-pressed="false">हिंदी</button>
         <button class="lang-pill" data-lang="kn" aria-pressed="false">ಕನ್ನಡ</button>
       </div>
+    </div>
+
+    <!-- Editable Poster Fields & Missing Photo Guard -->
+    <div id="promoNoPhotoAlert" class="hidden" style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:0.86rem;color:#92400E;">
+      <strong>Real Product Photo Needed:</strong> This product has no original photo yet. Please upload your own product photo below (VAANI never substitutes AI-generated food images).
+      <div style="margin-top:8px;"><input type="file" id="promoQuickPhotoUpload" accept="image/*" class="form-input" style="max-width:300px;"></div>
+    </div>
+
+    <div class="promo-editor-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px;">
+      <div><label class="form-label" for="promoHeadlineInput">Poster Headline</label><input type="text" id="promoHeadlineInput" class="form-input" placeholder="Fresh Homemade Murukku"></div>
+      <div><label class="form-label" for="promoPriceInput">Poster Price (₹)</label><input type="text" id="promoPriceInput" class="form-input" placeholder="₹150"></div>
+      <div><label class="form-label" for="promoDescInput">Poster Description</label><input type="text" id="promoDescInput" class="form-input" placeholder="Crispy traditional snack"></div>
     </div>
 
     <!-- Generate Button -->

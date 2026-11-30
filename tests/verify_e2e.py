@@ -215,7 +215,39 @@ def main():
     assert "overflow-y: auto !important" in css_src, "Page vertical scrolling must be unlocked"
     print("PASS CSS 48px voice pill & scroll-unlock rules verified")
 
-    # 6. Core API health & analytics
+    # 6. PWA, Media Upload & Food Hygiene Checklist
+    for pwa_ep in ["/manifest.json", "/sw.js"]:
+        r = client.get(pwa_ep)
+        assert r.status_code == 200, f"{pwa_ep} failed: {r.status_code}"
+    print("PASS PWA manifest.json & sw.js -> 200")
+
+    # Upload a tiny valid PNG image
+    png_bytes = (BASE_DIR / "static" / "img" / "vaani-logo.png").read_bytes()
+    r = client.post(
+        "/api/media/upload",
+        files={"file": ("real-murukku.png", png_bytes, "image/png")},
+    )
+    assert r.status_code == 200, r.text
+    up_img = r.json()["url"]
+    assert client.get(up_img).status_code == 200
+    print(f"PASS Media photo upload -> {up_img}")
+
+    # Food hygiene checklist persistence
+    r = client.put(
+        "/api/hygiene",
+        json={
+            "items": {"clean_surface": True, "handwashing": True, "prep_date": True},
+            "prep_date_value": "2026-11-30",
+            "allergen_notes": "Contains sesame",
+        },
+    )
+    assert r.status_code == 200, r.text
+    r = client.get("/api/hygiene")
+    assert r.status_code == 200 and r.json()["items"]["clean_surface"] is True
+    assert r.json()["allergen_notes"] == "Contains sesame"
+    print("PASS Food hygiene checklist save & reload")
+
+    # 7. Core API health & analytics
     for ep in ["/api/dashboard/metrics", "/api/dashboard/activity", "/api/discovery", "/api/insights", "/api/health"]:
         r = client.get(ep)
         assert r.status_code == 200, f"{ep} failed: {r.status_code}"

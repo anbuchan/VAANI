@@ -283,6 +283,7 @@ class DatabaseManager:
         data.setdefault("created_at", _now())
         data.setdefault("available", True)
         data.setdefault("image", "")
+        data.setdefault("video_url", "")
         self._data["products"][pid] = data
         self._save()
         return data

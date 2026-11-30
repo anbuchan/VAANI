@@ -67,9 +67,20 @@ class IntentRouter:
         "alert", "running out",
     ]
     PROMO_KEYWORDS = [
-        "promotion", "poster", "advertise", "advertisement", "share",
+        "promotion", "promote", "poster", "advertise", "advertisement", "share",
         "social media", "whatsapp", "instagram", "offer", "discount",
-        "sale", "promo", "generate promotion", "marketing",
+        "sale", "promo", "generate promotion", "create a promotion", "marketing",
+        "விளம்பரம்", "போஸ்டர்", "प्रमोशन", "पोस्टर", "विज्ञापन",
+        "ಪ್ರಚಾರ", "പരസ്യം", "ప్రచారం",
+    ]
+    STOREFRONT_KEYWORDS = [
+        "open storefront", "open my store", "view store", "show store", "customer store",
+        "storefront", "my shop", "கடை", "स्टोर", "दुकान",
+    ]
+    LANGUAGE_KEYWORDS = [
+        "change language", "switch to", "speak in", "language to",
+        "தமிழ்", "tamil", "hindi", "हिंदी", "kannada", "ಕನ್ನಡ",
+        "malayalam", "മലയാളം", "telugu", "తెలుగు", "english",
     ]
     INSIGHTS_KEYWORDS = [
         "insight", "report", "analysis", "earnings", "revenue",
@@ -193,9 +204,18 @@ class IntentRouter:
         return entities
 
     def _extract_product_name(self, lower: str, intent: str) -> Optional[str]:
-        known_products = ["murukku", "mixture", "adhirasam", "ladoo", "halwa",
-                          "pickle", "chutney", "rice", "sambar", "rasam",
-                          "idly", "dosa", "appalam", "papad", "chips"]
+        multilingual_map = {
+            "முறுக்கு": "Murukku", "मुरुक्कु": "Murukku",
+            "அதிரசம்": "Adhirasam", "अधिरसम": "Adhirasam",
+            "மிக்சர்": "Mixture", "मिक्सचर": "Mixture",
+            "தட்டை": "Thattai", "सीடை": "Seedai",
+        }
+        for native, eng in multilingual_map.items():
+            if native in lower:
+                return eng
+        known_products = ["murukku", "mixture", "adhirasam", "thattai", "seedai",
+                          "ladoo", "halwa", "pickle", "chutney", "rice", "sambar",
+                          "rasam", "idly", "dosa", "appalam", "papad", "chips"]
         for pname in known_products:
             if pname in lower:
                 return pname.capitalize()
@@ -381,6 +401,7 @@ class ProductAgent:
             "stock": int(data.get("quantity") or data.get("stock", 0)),
             "unit": data.get("unit", "unit"),
             "image": data.get("image", ""),
+            "video_url": data.get("video_url", ""),
             "available": True,
         }
         if not product_data["description"]:
