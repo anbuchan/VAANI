@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light" data-character="vaani">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="VAANI – Your AI Business Partner for Indian women entrepreneurs. Manage products, orders, inventory and grow your business with voice-first AI.">
+  <meta name="theme-color" content="#6B21A8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>VAANI – Your AI Business Partner</title>
+
+  <!-- SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236B21A8'/><path d='M8 10 L16 22 L24 10' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='16' cy='16' r='4' fill='%23F9A8D4' opacity='0.8'/><path d='M13 24 Q16 28 19 24' stroke='white' stroke-width='1.5' fill='none' stroke-linecap='round'/></svg>">
+
+  <!-- Preconnect for fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="/static/css/vaani.css">
+
+  <!-- Inline critical CSS for brand colors & basics (prevents FOUC) -->
+  <style>
+    :root {
+      --clr-plum:        #6B21A8;
+      --clr-plum-dark:   #4C1D95;
+      --clr-plum-light:  #A855F7;
+      --clr-rose:        #F43F5E;
+      --clr-rose-light:  #FB7185;
+      --clr-gold:        #F59E0B;
+      --clr-gold-light:  #FCD34D;
+      --clr-teal:        #0D9488;
+      --clr-teal-light:  #2DD4BF;
+      --clr-cream:       #FDF8F0;
+      --clr-bg:          #FAFAFA;
+      --clr-surface:     #FFFFFF;
+      --clr-text:        #1A1A2E;
+      --clr-text-muted:  #64748B;
+      --clr-border:      #E2E8F0;
+      --clr-success:     #10B981;
+      --clr-warning:     #F59E0B;
+      --clr-error:       #EF4444;
+      --radius-sm:       6px;
+      --radius-md:       12px;
+      --radius-lg:       20px;
+      --radius-xl:       28px;
+      --radius-full:     9999px;
+      --shadow-sm:       0 1px 3px rgba(0,0,0,.08);
+      --shadow-md:       0 4px 16px rgba(107,33,168,.12);
+      --shadow-lg:       0 12px 40px rgba(107,33,168,.18);
+      --font-sans:       'Inter', system-ui, sans-serif;
+      --font-display:    'Poppins', system-ui, sans-serif;
+      --transition:      0.22s cubic-bezier(.4,0,.2,1);
+      --sidebar-width:   260px;
+      --bottom-nav-h:    70px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      height: auto;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--clr-bg);
+      color: var(--clr-text);
+    }
+    .screen { display: none; min-height: 100vh; position: relative; }
+    .screen.active { display: block; position: relative; min-height: 100vh; overflow-y: visible; }
+    .hidden { display: none !important; pointer-events: none !important; visibility: hidden !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+  </style>
+</head>
+<body class="app-body" id="appBody">
+
+<!-- ============================================================
+     VAANI SIDEBAR NAVIGATION (Desktop ≥ 768px)
+     ============================================================ -->
+<nav class="sidebar" id="sidebar" aria-label="Main navigation" role="navigation">
+  <!-- Brand -->
+  <div class="sidebar__brand">
+    <div class="sidebar__logo" data-screen="welcome" tabindex="0" role="button" aria-label="VAANI Home" title="Back to Welcome">
+      <img src="/static/img/vaani-logo.png" alt="VAANI logo" class="vaani-brand-logo" width="40" height="40" />
+      <span class="vaani-brand-text">VAANI</span>
+    </div>
+    <button class="sidebar__toggle" id="sidebarToggle" aria-label="Close sidebar" aria-expanded="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- User mini-profile -->
+  <div class="sidebar__user" id="sidebarUser">
+    <div class="char-display char-display--sm" data-character="vaani" aria-hidden="true"></div>
+    <div class="sidebar__user-info">
+      <span class="sidebar__user-name" id="sidebarUserName" data-i18n="sidebar.user">Entrepreneur</span>
+      <span class="sidebar__user-biz" id="sidebarBizName" data-i18n="sidebar.biz">My Business</span>
+    </div>
+  </div>
+
+  <!-- Navigation Links -->
+  <ul class="sidebar__nav" role="list">
+    <li>
+      <button class="sidebar__link active" data-screen="dashboard" aria-current="page">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span data-i18n="nav.dashboard">Dashboard</span>
+      </button>
+    </li>
+    <li>
+      <button class="sidebar__link" data-screen="voice">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1a4 4 0 014 4v6a4 4 0 01-8 0V5a4 4 0 014-4z"/><path d="M19 10a7 7 0 01-14 0M12 19v4M8 23h8"/></svg>
+        <span data-i18n="nav.voice">Voice Assistant</span>
+        <span class="sidebar__badge" aria-label="Active">●</span>
+      </button>
+    </li>
+    <li>
+      <button class="sidebar__link" data-screen="products">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+        <span data-i18n="nav.products">Products</span>
+      </button>
+    </li>
+    <li>
+      <button class="sidebar__link" data-screen="orders">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+        <span data-i18n="nav.orders">Orders</span>
+        <span class="sidebar__count" id="sidebarOrderCount" aria-label="3 new orders">3</span>
+      </button>
+    </li>
+    <li>
+      <button class="sidebar__link" data-screen="inventory">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span data-i18n="nav.inventory">Inventory</span>
+      </button>
+    </li>
+    <li>
+      <button class="sidebar__link" data-screen="promotions">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span data-i18n="nav.promotions">Promotions</span>
+      </button>
+    </li>
+    <li>
+      <button class="sidebar__link" data-screen="insights">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span data-i18n="nav.insights">Insights</span>
+      </button>
+    </li>
+    <li>
+      <button class="sidebar__link" data-screen="discovery">
+        <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span data-i18n="nav.discovery">Discover</span>
+      </button>
+    </li>
+  </ul>
+
+  <!-- Sidebar footer -->
+  <div class="sidebar__footer">
+    <button class="sidebar__link" data-screen="settings">
+      <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <span data-i18n="nav.settings">Settings</span>
+    </button>
+    <div class="sidebar__version">VAANI v1.0 · Her Voice. Her Business.</div>
+  </div>
+</nav><!-- /sidebar -->
+
+
+<!-- ============================================================
+     MAIN APP WRAPPER
+     ============================================================ -->
+<div class="app-wrapper" id="appWrapper">
+
+<!-- ================================================================
+     SCREEN 1 · WELCOME
+     ================================================================ -->
+<main id="welcome" class="screen screen-welcome active" role="main" aria-label="Welcome to VAANI">
+
+  <!-- Hero gradient background -->
+  <div class="welcome__bg" aria-hidden="true">
+    <div class="welcome__bg-circle welcome__bg-circle--1"></div>
+    <div class="welcome__bg-circle welcome__bg-circle--2"></div>
+    <div class="welcome__bg-circle welcome__bg-circle--3"></div>
+  </div>
+
+  <!-- Top bar -->
+  <header class="welcome__header">
+    <div class="welcome__logo" data-screen="welcome" tabindex="0" role="button" aria-label="VAANI">
+      <img src="/static/img/vaani-logo.png" alt="VAANI logo" class="vaani-brand-logo" width="40" height="40" />
+      <span class="vaani-brand-text">VAANI</span>
+    </div>
+    <div class="welcome__header-actions">
+      <button class="btn btn--ghost btn--sm" data-action="skip-to-login" aria-label="Sign in to existing account" data-i18n="welcome.signin">Sign In</button>
+    </div>
+  </header>
+
+  <!-- Large Character Display (Wispr Split-Hero) -->
+  <section class="welcome__hero" aria-label="VAANI Character">
+    <!-- Main Headline -->
+    <h1 class="welcome__headline" data-i18n="welcome.headline">
+      Your Business Deserves<br>
+      <span class="welcome__headline-accent">a Voice.</span>
+    </h1>
+    <p class="welcome__subheading" data-i18n="welcome.subheading">
+      VAANI is your AI business companion — manage products, track orders,
+      create promotions, and grow your enterprise, all in your own language.
+    </p>
+
+    <!-- Live Tamil Voice Demo Pill -->
+    <div class="welcome__demo-pill">
+      <button class="btn btn--lavender-pill" data-action="start-journey" type="button">
+        <i data-lucide="mic" data-size="16"></i>
+        <span>Try Tamil Demo: "30 boxes Murukku ₹150, min ₹130"</span>
+      </button>
+    </div>
+
+    <div class="char-display char-display--hero" data-character="vaani" id="welcomeCharDisplay" aria-label="VAANI 6-character lineup illustration">
+      <!-- 6-character lineup rendered by characters.js -->
+    </div>
+  </section>
+
+  <!-- Language Selector Pills -->
+  <section class="welcome__languages" aria-label="Choose your language">
+    <p class="welcome__lang-label" data-i18n="welcome.lang_choose">Choose your language · अपनी भाषा चुनें</p>
+    <div class="lang-pills" role="group" aria-label="Language selection">
+      <button class="lang-pill active" data-lang="en" aria-pressed="true">EN</button>
+      <button class="lang-pill" data-lang="ta" aria-pressed="false">தமிழ்</button>
+      <button class="lang-pill" data-lang="hi" aria-pressed="false">हिंदी</button>
+      <button class="lang-pill" data-lang="kn" aria-pressed="false">ಕನ್ನಡ</button>
+      <button class="lang-pill" data-lang="ml" aria-pressed="false">മലയാളം</button>
+      <button class="lang-pill" data-lang="te" aria-pressed="false">తెలుగు</button>
+    </div>
+  </section>
+
+  <!-- Feature Highlights -->
+  <section class="welcome__features" aria-label="Key features">
+    <article class="feature-card" role="article">
+      <div class="feature-card__icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#F3E8FF"/><path d="M24 14a5 5 0 015 5v5a5 5 0 01-10 0v-5a5 5 0 015-5z" fill="#6B21A8"/><path d="M32 24a8 8 0 01-16 0M24 32v4M20 36h8" stroke="#6B21A8" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <h3 class="feature-card__title" data-i18n="feature.voice.title">Voice-First</h3>
+      <p class="feature-card__desc" data-i18n="feature.voice.desc">Talk to VAANI in your language. No typing needed.</p>
+    </article>
+    <article class="feature-card" role="article">
+      <div class="feature-card__icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#FFF1F2"/><rect x="10" y="14" width="28" height="20" rx="3" fill="#F43F5E" opacity=".15"/><path d="M14 22h20M14 27h12" stroke="#F43F5E" stroke-width="2" stroke-linecap="round"/><circle cx="34" cy="27" r="5" fill="#F43F5E"/><path d="M32 27l1.5 1.5L36 25" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h3 class="feature-card__title" data-i18n="feature.orders.title">Smart Orders</h3>
+      <p class="feature-card__desc" data-i18n="feature.orders.desc">Track orders, update status, and never miss a sale.</p>
+    </article>
+    <article class="feature-card" role="article">
+      <div class="feature-card__icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#FFF7ED"/><path d="M14 32l6-10 5 7 4-5 5 8" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="34" cy="16" r="4" fill="#F59E0B"/></svg>
+      </div>
+      <h3 class="feature-card__title" data-i18n="feature.insights.title">AI Insights</h3>
+      <p class="feature-card__desc" data-i18n="feature.insights.desc">Get smart business tips and growth recommendations.</p>
+    </article>
+  </section>
+
+  <!-- Character Parade -->
+  <section class="welcome__parade" aria-label="Meet your VAANI characters">
+    <p class="welcome__parade-label" data-i18n="welcome.pick_character">Meet the entrepreneurs of VAANI</p>
+    <div class="char-parade" role="list">
+      <div class="char-parade__item" data-character="meera" role="listitem" title="Meera – Homemade Food">
+        <div class="char-display char-display--parade" data-character="meera" aria-label="Meera, homemade food entrepreneur"></div>
+        <span class="char-parade__name">Meera</span>
+      </div>
+      <div class="char-parade__item" data-character="anu" role="listitem" title="Anu – Home Baker">
+        <div class="char-display char-display--parade" data-character="anu" aria-label="Anu, home baker"></div>
+        <span class="char-parade__name">Anu</span>
+      </div>
+      <div class="char-parade__item char-parade__item--featured" data-character="vaani" role="listitem" title="VAANI – Your AI Partner">
+        <div class="char-display char-display--parade" data-character="vaani" aria-label="VAANI, your AI partner"></div>
+        <span class="char-parade__name char-parade__name--accent">VAANI</span>
+      </div>
+      <div class="char-parade__item" data-character="kavya" role="listitem" title="Kavya – Boutique & Tailoring">
+        <div class="char-display char-display--parade" data-character="kavya" aria-label="Kavya, boutique entrepreneur"></div>
+        <span class="char-parade__name">Kavya</span>
+      </div>
+      <div class="char-parade__item" data-character="priya" role="listitem" title="Priya – Handmade Crafts">
+        <div class="char-display char-display--parade" data-character="priya" aria-label="Priya, crafts entrepreneur"></div>
+        <span class="char-parade__name">Priya</span>
+      </div>
+      <div class="char-parade__item" data-character="lakshmi" role="listitem" title="Lakshmi – Rural & SHG">
+        <div class="char-display char-display--parade" data-character="lakshmi" aria-label="Lakshmi, rural entrepreneur"></div>
+        <span class="char-parade__name">Lakshmi</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Buttons -->
+  <div class="welcome__cta">
+    <button class="btn btn--primary btn--lg btn--full" data-action="start-journey" aria-label="Start your business journey with VAANI">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4V8z" fill="currentColor" stroke="none"/></svg>
+      <span data-i18n="welcome.cta_start">Start My Business Journey</span>
+    </button>
+    <button class="btn btn--outline btn--lg btn--full" data-action="explore-vaani" aria-label="Explore VAANI features">
+      <span data-i18n="welcome.cta_explore">Explore VAANI</span>
+    </button>
+  </div>
+
+  <!-- Tagline Footer -->
+  <footer class="welcome__tagline" role="contentinfo">
+    <p class="welcome__tagline-text">
+      <strong>VAANI</strong> – <em data-i18n="welcome.tagline">Her Voice. Her Business. Her Future.</em>
+    </p>
+    <p class="welcome__tagline-sub" data-i18n="welcome.tagline_sub">Made with <i data-lucide="heart" data-size="16"></i> for Indian women entrepreneurs</p>
+  </footer>
+
+</main><!-- /welcome -->
+
+
+<!-- ================================================================
+     SCREEN 2 · ONBOARDING
+     ================================================================ -->
+<section id="onboarding" class="screen screen-onboarding" role="region" aria-label="Onboarding">
+
+  <!-- Step Progress Indicator -->
+  <header class="onboarding__header">
+    <button class="btn btn--icon btn--ghost" id="onboardingBack" data-action="onboarding-back" aria-label="Go back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="step-dots" role="tablist" aria-label="Onboarding progress">
+      <span class="step-dot active" data-step="1" role="tab" aria-selected="true" aria-label="Step 1 of 6"></span>
+      <span class="step-dot" data-step="2" role="tab" aria-selected="false" aria-label="Step 2 of 6"></span>
+      <span class="step-dot" data-step="3" role="tab" aria-selected="false" aria-label="Step 3 of 6"></span>
+      <span class="step-dot" data-step="4" role="tab" aria-selected="false" aria-label="Step 4 of 6"></span>
+      <span class="step-dot" data-step="5" role="tab" aria-selected="false" aria-label="Step 5 of 6"></span>
+      <span class="step-dot" data-step="6" role="tab" aria-selected="false" aria-label="Step 6 of 6"></span>
+    </div>
+    <button class="btn btn--ghost btn--sm" id="onboardingSkip" data-action="onboarding-skip" data-i18n="onboarding.skip">Skip</button>
+  </header>
+
+  <!-- Step 1: VAANI Welcome -->
+  <div class="onboarding__step active" data-step="1" role="tabpanel" aria-labelledby="step1-title">
+    <div class="char-display char-display--lg char-display--animated" data-character="vaani" aria-label="VAANI greeting you"></div>
+    <h2 class="onboarding__title" id="step1-title" data-i18n="onboarding.step1.title">Namaste!</h2>
+    <p class="onboarding__desc" data-i18n="onboarding.step1.desc">I'm VAANI, your AI business partner. I'm here to help you manage and grow your business — all in your language, all with your voice.</p>
+    <div class="onboarding__speech-bubble" aria-live="polite">
+      <span data-i18n="onboarding.step1.bubble">Let's set up your business profile together. It only takes 2 minutes! ✨</span>
+    </div>
+  </div>
+
+  <!-- Step 2: Name Input -->
+  <div class="onboarding__step" data-step="2" role="tabpanel" aria-labelledby="step2-title">
+    <div class="char-display char-display--md" data-character="vaani" aria-hidden="true"></div>
+    <h2 class="onboarding__title" id="step2-title" data-i18n="onboarding.step2.title">What's your name?</h2>
+    <p class="onboarding__desc" data-i18n="onboarding.step2.desc">I'll use this to greet you personally every day.</p>
+    <div class="onboarding__form-group">
+      <label class="form-label" for="onboardName" data-i18n="onboarding.step2.label">Your Name</label>
+      <input class="form-input form-input--lg" type="text" id="onboardName" name="entrepreneur_name"
+             placeholder="e.g. Priya Sharma" autocomplete="given-name" inputmode="text"
+             aria-required="true" data-i18n-placeholder="onboarding.step2.placeholder">
+    </div>
+    <div class="onboarding__form-group">
+      <label class="form-label" for="onboardBizName" data-i18n="onboarding.step2.biz_label">Business Name <span class="form-label--optional">(optional)</span></label>
+      <input class="form-input form-input--lg" type="text" id="onboardBizName" name="business_name"
+             placeholder="e.g. Priya's Kitchen" autocomplete="organization" inputmode="text"
+             data-i18n-placeholder="onboarding.step2.biz_placeholder">
+      <label class="form-label" for="onboardBizModel" style="margin-top:12px;">How do you run your business?</label>
+      <select id="onboardBizModel" class="form-input">
+        <option value="home_based">Home-Based Business (from my kitchen/home)</option>
+        <option value="individual">Individual / Independent Maker</option>
+        <option value="shg">Women's Self-Help Group (SHG)</option>
+        <option value="rural">Rural / Village Producer</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Step 3: Business Type Selection -->
+  <div class="onboarding__step" data-step="3" role="tabpanel" aria-labelledby="step3-title">
+    <h2 class="onboarding__title" id="step3-title" data-i18n="onboarding.step3.title">What kind of business do you run?</h2>
+    <p class="onboarding__desc" data-i18n="onboarding.step3.desc">Select the one that best describes your work.</p>
+    <div class="biz-type-grid" role="radiogroup" aria-label="Business type">
+      <label class="biz-type-card" data-business="food" data-char="meera">
+        <input type="radio" name="business_type" value="food" class="sr-only">
+        <div class="char-display char-display--sm" data-character="meera" aria-hidden="true"></div>
+        <span class="biz-type-card__name" data-i18n="biz.food">Homemade Food &amp; Snacks</span>
+        <span class="biz-type-card__desc" data-i18n="biz.food.desc">Murukku, pickles, snacks, tiffin</span>
+      </label>
+      <label class="biz-type-card" data-business="bakery" data-char="anu">
+        <input type="radio" name="business_type" value="bakery" class="sr-only">
+        <div class="char-display char-display--sm" data-character="anu" aria-hidden="true"></div>
+        <span class="biz-type-card__name" data-i18n="biz.bakery">Home Bakery</span>
+        <span class="biz-type-card__desc" data-i18n="biz.bakery.desc">Cakes, cupcakes, brownies, sweets</span>
+      </label>
+      <label class="biz-type-card" data-business="boutique" data-char="kavya">
+        <input type="radio" name="business_type" value="boutique" class="sr-only">
+        <div class="char-display char-display--sm" data-character="kavya" aria-hidden="true"></div>
+        <span class="biz-type-card__name" data-i18n="biz.boutique">Boutique &amp; Tailoring</span>
+        <span class="biz-type-card__desc" data-i18n="biz.boutique.desc">Blouses, kurtis, sarees, stitching</span>
+      </label>
+      <label class="biz-type-card" data-business="crafts" data-char="priya">
+        <input type="radio" name="business_type" value="crafts" class="sr-only">
+        <div class="char-display char-display--sm" data-character="priya" aria-hidden="true"></div>
+        <span class="biz-type-card__name" data-i18n="biz.crafts">Handmade Crafts &amp; Jewellery</span>
+        <span class="biz-type-card__desc" data-i18n="biz.crafts.desc">Terracotta jewellery, pottery, handmade art</span>
+      </label>
+      <label class="biz-type-card" data-business="rural" data-char="lakshmi">
+        <input type="radio" name="business_type" value="rural" class="sr-only">
+        <div class="char-display char-display--sm" data-character="lakshmi" aria-hidden="true"></div>
+        <span class="biz-type-card__name" data-i18n="biz.rural">Rural &amp; SHG Products</span>
+        <span class="biz-type-card__desc" data-i18n="biz.rural.desc">Honey, millets, SHG &amp; village produce</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Step 4: Language Selection -->
+  <div class="onboarding__step" data-step="4" role="tabpanel" aria-labelledby="step4-title">
+    <div class="char-display char-display--md" data-character="vaani" aria-hidden="true"></div>
+    <h2 class="onboarding__title" id="step4-title" data-i18n="onboarding.step4.title">Which language do you prefer?</h2>
+    <p class="onboarding__desc" data-i18n="onboarding.step4.desc">VAANI will talk to you and show information in your chosen language.</p>
+    <div class="lang-selector-grid" role="radiogroup" aria-label="Language preference">
+      <label class="lang-option-card">
+        <input type="radio" name="preferred_lang" value="en" class="sr-only" checked>
+        <span class="lang-option-card__flag" aria-hidden="true">🇬🇧</span>
+        <span class="lang-option-card__name">English</span>
+        <span class="lang-option-card__native">English</span>
+      </label>
+      <label class="lang-option-card">
+        <input type="radio" name="preferred_lang" value="ta" class="sr-only">
+        <span class="lang-option-card__flag" aria-hidden="true">🇮🇳</span>
+        <span class="lang-option-card__name">Tamil</span>
+        <span class="lang-option-card__native">தமிழ்</span>
+      </label>
+      <label class="lang-option-card">
+        <input type="radio" name="preferred_lang" value="hi" class="sr-only">
+        <span class="lang-option-card__flag" aria-hidden="true">🇮🇳</span>
+        <span class="lang-option-card__name">Hindi</span>
+        <span class="lang-option-card__native">हिंदी</span>
+      </label>
+      <label class="lang-option-card">
+        <input type="radio" name="preferred_lang" value="kn" class="sr-only">
+        <span class="lang-option-card__flag" aria-hidden="true">🇮🇳</span>
+        <span class="lang-option-card__name">Kannada</span>
+        <span class="lang-option-card__native">ಕನ್ನಡ</span>
+      </label>
+      <label class="lang-option-card">
+        <input type="radio" name="preferred_lang" value="ml" class="sr-only">
+        <span class="lang-option-card__flag" aria-hidden="true">🇮🇳</span>
+        <span class="lang-option-card__name">Malayalam</span>
+        <span class="lang-option-card__native">മലയാളം</span>
+      </label>
+      <label class="lang-option-card">
+        <input type="radio" name="preferred_lang" value="te" class="sr-only">
+        <span class="lang-option-card__flag" aria-hidden="true">🇮🇳</span>
+        <span class="lang-option-card__name">Telugu</span>
+        <span class="lang-option-card__native">తెలుగు</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Step 5: Voice / Text Mode -->
+  <div class="onboarding__step" data-step="5" role="tabpanel" aria-labelledby="step5-title">
+    <div class="char-display char-display--md" data-character="vaani" aria-hidden="true"></div>
+    <h2 class="onboarding__title" id="step5-title" data-i18n="onboarding.step5.title">How do you want to interact?</h2>
+    <p class="onboarding__desc" data-i18n="onboarding.step5.desc">You can always switch between modes later.</p>
+    <div class="mode-cards" role="radiogroup" aria-label="Interaction mode">
+      <label class="mode-card mode-card--voice">
+        <input type="radio" name="interaction_mode" value="voice" class="sr-only" checked>
+        <div class="mode-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" fill="#F3E8FF"/><path d="M32 18a6 6 0 016 6v8a6 6 0 01-12 0v-8a6 6 0 016-6z" fill="#6B21A8"/><path d="M42 32a10 10 0 01-20 0M32 42v5M28 47h8" stroke="#6B21A8" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </div>
+        <h3 class="mode-card__title" data-i18n="mode.voice">Voice Mode</h3>
+        <p class="mode-card__desc" data-i18n="mode.voice.desc">Speak naturally. VAANI listens and acts for you.</p>
+        <span class="mode-card__badge" data-i18n="mode.recommended">Recommended</span>
+      </label>
+      <label class="mode-card mode-card--text">
+        <input type="radio" name="interaction_mode" value="text" class="sr-only">
+        <div class="mode-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" fill="#FFF1F2"/><rect x="16" y="20" width="32" height="24" rx="4" fill="none" stroke="#F43F5E" stroke-width="2.5"/><path d="M22 29h20M22 35h14" stroke="#F43F5E" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </div>
+        <h3 class="mode-card__title" data-i18n="mode.text">Text Mode</h3>
+        <p class="mode-card__desc" data-i18n="mode.text.desc">Type your requests. Great for quiet environments.</p>
+      </label>
+    </div>
+  </div>
+
+  <!-- Step 6: Personalized Welcome -->
+  <div class="onboarding__step" data-step="6" role="tabpanel" aria-labelledby="step6-title">
+    <div class="char-display char-display--lg char-display--animated" data-character="vaani" id="onboardFinalChar" aria-label="Your VAANI character"></div>
+    <h2 class="onboarding__title" id="step6-title">
+      <span data-i18n="onboarding.step6.hello">Welcome,</span>
+      <span class="onboarding__user-name" id="onboardFinalName">Entrepreneur</span>!
+    </h2>
+    <p class="onboarding__desc" id="onboardFinalDesc" data-i18n="onboarding.step6.desc">Your VAANI is ready. Let's build something amazing together.</p>
+    <div class="onboarding__summary" aria-live="polite">
+      <div class="summary-item"><span class="summary-item__label" data-i18n="summary.biz_type">Business Type</span><span class="summary-item__value" id="summaryBizType">Food & Tiffin</span></div>
+      <div class="summary-item"><span class="summary-item__label" data-i18n="summary.language">Language</span><span class="summary-item__value" id="summaryLang">English</span></div>
+      <div class="summary-item"><span class="summary-item__label" data-i18n="summary.mode">Mode</span><span class="summary-item__value" id="summaryMode">Voice</span></div>
+    </div>
+  </div>
+
+  <!-- Onboarding Navigation -->
+  <footer class="onboarding__footer">
+    <button class="btn btn--primary btn--lg" id="onboardingNext" data-action="onboarding-next" aria-label="Continue to next step">
+      <span data-i18n="onboarding.next">Next</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </footer>
+
+</section><!-- /onboarding -->
+
+
+<!-- ================================================================
+     SCREEN 3 · DASHBOARD
+     ================================================================ -->
+<section id="dashboard" class="screen screen-dashboard" role="main" aria-label="Dashboard">
+
+  <!-- Dashboard Header (Row 1 — Utility Bar) -->
+  <header class="dashboard__header">
+    <div class="dashboard__header-left">
+      <button class="btn btn--icon btn--ghost sidebar-open-btn" id="sidebarOpenBtn" aria-label="Open navigation menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <h1 class="dashboard__page-title" data-i18n="nav.dashboard">Dashboard</h1>
+      <button class="btn btn--ghost btn--xs" data-screen="welcome" title="Back to Welcome Landing Page">← Welcome</button>
+    </div>
+    <div class="dashboard__header-right">
+      <div class="lang-pills lang-pills--sm" role="group" aria-label="Quick language switch">
+        <button class="lang-pill lang-pill--sm active" data-lang="en">English</button>
+        <button class="lang-pill lang-pill--sm" data-lang="ta">தமிழ்</button>
+        <button class="lang-pill lang-pill--sm" data-lang="hi">हिन्दी</button>
+      </div>
+      <button class="btn btn--icon btn--ghost" id="notifBtn" aria-label="Notifications (2 unread)" data-action="show-notifications">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span class="header-badge" aria-hidden="true">2</span>
+      </button>
+      <button class="btn btn--icon profile-btn" id="profileBtn" aria-label="Profile menu" data-screen="settings">
+        <div class="char-display char-display--avatar" data-character="meera" aria-hidden="true"></div>
+      </button>
+    </div>
+  </header>
+
+  <!-- Dashboard Main Scroll Content -->
+  <div class="dashboard__body" role="region" aria-label="Dashboard content">
+
+    <!-- Row 2 — Welcome and Voice Hero (White Editorial Card) -->
+    <section class="dashboard__hero" aria-label="VAANI assistant">
+      <div class="dashboard__hero-inner">
+        <div class="dashboard__hero-left">
+          <div class="char-display char-display--dashboard" data-character="meera" id="dashboardChar" aria-label="Meera your business partner"></div>
+          <div class="dashboard__greeting">
+            <h2 class="dashboard__greeting-text">
+              <span data-i18n="dashboard.greeting_prefix">Good morning,</span>
+              <span id="dashGreetName" class="dashboard__greeting-name">Meera!</span>
+            </h2>
+            <p class="dashboard__greeting-sub" id="dashGreetSub" data-i18n="dashboard.greeting_sub">What would you like to do today?</p>
+          </div>
+        </div>
+
+        <div class="dashboard__hero-right">
+          <button class="mic-btn--hero" id="dashMicBtn" data-action="open-voice" aria-label="Tap to Speak" aria-pressed="false">
+            <svg class="mic-btn__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 1a4 4 0 014 4v6a4 4 0 01-8 0V5a4 4 0 014-4z"/><path d="M19 10a7 7 0 01-14 0M12 19v4M8 23h8"/></svg>
+            <span class="mic-btn__label" data-i18n="dashboard.tap_speak">Tap to Speak</span>
+            <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </button>
+          <div class="dashboard__prompt-chips">
+            <button class="prompt-chip" type="button" data-action="use-example" data-example="I have 30 boxes of murukku ready at 150 rupees each. Do not sell below 130 rupees.">
+              <i data-lucide="mic" data-size="14"></i> "30 பாக்கெட் முறுக்கு ₹150 சேர்"
+            </button>
+            <button class="prompt-chip" type="button" data-screen="orders">
+              <i data-lucide="clipboard-list" data-size="14"></i> "Show today's orders"
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 3 — Business KPI Cards -->
+    <section class="dashboard__stats" aria-label="Business statistics">
+      <h3 class="section-title" data-i18n="dashboard.stats_title">Your Business Today</h3>
+      <div class="stats-grid" role="list">
+        <article class="stat-card stat-card--plum" role="listitem">
+          <div class="stat-card__icon" aria-hidden="true"><i data-lucide="package" data-size="22"></i></div>
+          <div class="stat-card__value" id="statProducts">12</div>
+          <div class="stat-card__label" data-i18n="stat.products">Total Products</div>
+        </article>
+        <article class="stat-card stat-card--rose" role="listitem">
+          <div class="stat-card__icon" aria-hidden="true"><i data-lucide="alert-triangle" data-size="22"></i></div>
+          <div class="stat-card__value" id="statLowStock">3</div>
+          <div class="stat-card__label" data-i18n="stat.low_stock">Low Stock</div>
+        </article>
+        <article class="stat-card stat-card--gold" role="listitem">
+          <div class="stat-card__icon" aria-hidden="true"><i data-lucide="shopping-bag" data-size="22"></i></div>
+          <div class="stat-card__value" id="statActiveOrders">5</div>
+          <div class="stat-card__label" data-i18n="stat.active_orders">Active Orders</div>
+        </article>
+        <article class="stat-card stat-card--teal" role="listitem">
+          <div class="stat-card__icon" aria-hidden="true"><i data-lucide="check-circle" data-size="22"></i></div>
+          <div class="stat-card__value" id="statCompleted">28</div>
+          <div class="stat-card__label" data-i18n="stat.completed">Completed</div>
+        </article>
+        <article class="stat-card stat-card--plum-dark" role="listitem">
+          <div class="stat-card__icon" aria-hidden="true"><i data-lucide="indian-rupee" data-size="22"></i></div>
+          <div class="stat-card__value" id="statRevenue">₹4,250</div>
+          <div class="stat-card__label" data-i18n="stat.revenue">This Month</div>
+        </article>
+        <article class="stat-card stat-card--rose-dark" role="listitem">
+          <div class="stat-card__icon" aria-hidden="true"><i data-lucide="message-circle" data-size="22"></i></div>
+          <div class="stat-card__value" id="statEnquiries">7</div>
+          <div class="stat-card__label" data-i18n="stat.enquiries">Enquiries</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="dashboard__quick-actions" aria-label="Quick actions">
+      <h3 class="section-title" data-i18n="dashboard.quick_actions">Quick Actions</h3>
+      <div class="quick-actions-grid">
+        <button class="quick-action" data-action="add-product" aria-label="Add a new product">
+          <span class="quick-action__icon" aria-hidden="true"><i data-lucide="plus" data-size="22"></i></span>
+          <span class="quick-action__label" data-i18n="action.add_product">Add Product</span>
+        </button>
+        <button class="quick-action" data-action="view-orders" aria-label="View all orders">
+          <span class="quick-action__icon" aria-hidden="true"><i data-lucide="clipboard-list" data-size="22"></i></span>
+          <span class="quick-action__label" data-i18n="action.view_orders">View Orders</span>
+        </button>
+        <button class="quick-action" data-action="make-poster" aria-label="Create a promotional poster">
+          <span class="quick-action__icon" aria-hidden="true"><i data-lucide="megaphone" data-size="22"></i></span>
+          <span class="quick-action__label" data-i18n="action.make_poster">Make Poster</span>
+        </button>
+        <button class="quick-action" data-action="update-stock" aria-label="Update inventory">
+          <span class="quick-action__icon" aria-hidden="true"><i data-lucide="package" data-size="22"></i></span>
+          <span class="quick-action__label" data-i18n="action.update_stock">Update Stock</span>
+        </button>
+        <button class="quick-action" data-action="share-business" aria-label="Share business profile">
+          <span class="quick-action__icon" aria-hidden="true"><i data-lucide="share-2" data-size="22"></i></span>
+          <span class="quick-action__label" data-i18n="action.share_biz">Share Business</span>
+        </button>
+        <button class="quick-action" data-action="view-insights" aria-label="View business insights">
+          <span class="quick-action__icon" aria-hidden="true"><i data-lucide="chart-no-axes-combined" data-size="22"></i></span>
+          <span class="quick-action__label" data-i18n="action.insights">Insights</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Guided First-Sale Journey -->
+    <section class="dashboard__journey" id="firstSaleJourney" aria-label="Your First Sale Journey">
+      <div class="journey__header">
+        <h3 class="section-title" style="margin:0;"><i data-lucide="sparkles" data-size="18"></i> Your First-Sale Journey</h3>
+        <span class="journey__badge">4-Step Guide</span>
+      </div>
+      <div class="journey-tracker">
+        <button class="journey-step is-done" data-screen="voice" type="button">
+          <span class="journey-step__num">✓</span>
+          <span class="journey-step__text"><strong>1. Add Product</strong><small>Speak or type</small></span>
+        </button>
+        <div class="journey-connector" aria-hidden="true"></div>
+        <button class="journey-step" data-screen="promotions" type="button">
+          <span class="journey-step__num">2</span>
+          <span class="journey-step__text"><strong>2. Make Poster</strong><small>WhatsApp ready</small></span>
+        </button>
+        <div class="journey-connector" aria-hidden="true"></div>
+        <button class="journey-step" data-action="share-business" type="button">
+          <span class="journey-step__num">3</span>
+          <span class="journey-step__text"><strong>3. Share Store</strong><small>Copy link &amp; QR</small></span>
+        </button>
+        <div class="journey-connector" aria-hidden="true"></div>
+        <button class="journey-step" data-screen="orders" type="button">
+          <span class="journey-step__num">4</span>
+          <span class="journey-step__text"><strong>4. First Order</strong><small>Confirm &amp; deliver</small></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Activity Feed -->
+    <section class="dashboard__activity" aria-label="Recent activity">
+      <h3 class="section-title">
+        <span data-i18n="dashboard.activity">Recent Activity</span>
+        <button class="btn btn--ghost btn--xs" data-screen="orders" data-i18n="dashboard.see_all">See all</button>
+      </h3>
+      <ul class="activity-feed" id="activityFeed" role="list" aria-live="polite">
+        <li class="activity-item activity-item--order" role="listitem">
+          <div class="activity-item__icon" aria-hidden="true"><i data-lucide="shopping-bag" data-size="18"></i></div>
+          <div class="activity-item__content">
+            <strong class="activity-item__title">New order from Kavitha</strong>
+            <span class="activity-item__meta">Sambar Powder × 2 · ₹160</span>
+          </div>
+          <span class="activity-item__time">2 min ago</span>
+        </li>
+        <li class="activity-item activity-item--stock" role="listitem">
+          <div class="activity-item__icon" aria-hidden="true"><i data-lucide="alert-triangle" data-size="18"></i></div>
+          <div class="activity-item__content">
+            <strong class="activity-item__title">Low stock alert</strong>
+            <span class="activity-item__meta">Coconut Chutney · 2 packs left</span>
+          </div>
+          <span class="activity-item__time">1 hr ago</span>
+        </li>
+        <li class="activity-item activity-item--done" role="listitem">
+          <div class="activity-item__icon" aria-hidden="true"><i data-lucide="check-circle" data-size="18"></i></div>
+          <div class="activity-item__content">
+            <strong class="activity-item__title">Order #018 delivered</strong>
+            <span class="activity-item__meta">Rasam Powder · Ranjitha</span>
+          </div>
+          <span class="activity-item__time">3 hr ago</span>
+        </li>
+        <li class="activity-item activity-item--enquiry" role="listitem">
+          <div class="activity-item__icon" aria-hidden="true"><i data-lucide="message-circle" data-size="18"></i></div>
+          <div class="activity-item__content">
+            <strong class="activity-item__title">New enquiry via WhatsApp</strong>
+            <span class="activity-item__meta">Asking about Idli Podi prices</span>
+          </div>
+          <span class="activity-item__time">Yesterday</span>
+        </li>
+      </ul>
+    </section>
+
+  </div><!-- /dashboard__body -->
+</section><!-- /dashboard -->
+
+
+<!-- ================================================================
+     SCREEN 4 · VOICE ASSISTANT
+     ================================================================ -->
+<section id="voice" class="screen screen-voice" role="region" aria-label="Voice Assistant">
+
+  <!-- Voice Header -->
+  <header class="voice__header">
+    <button class="btn btn--icon btn--ghost" data-action="go-back" aria-label="Go back to dashboard">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <h2 class="voice__header-title" data-i18n="voice.title">VAANI Assistant</h2>
+    <div class="lang-pills lang-pills--sm" role="group" aria-label="Voice language">
+      <button class="lang-pill lang-pill--sm active" data-lang="en">EN</button>
+      <button class="lang-pill lang-pill--sm" data-lang="ta">தமிழ்</button>
+      <button class="lang-pill lang-pill--sm" data-lang="hi">हि</button>
+    </div>
+  </header>
+
+  <!-- Character Display (large, centered) -->
+  <div class="voice__char-wrap">
+    <div class="char-display char-display--voice" data-character="vaani" id="voiceChar" aria-label="VAANI listening"></div>
+  </div>
+
+  <!-- State Indicator -->
+  <div class="voice__state" id="voiceState" role="status" aria-live="polite">
+    <div class="voice__state-indicator voice__state-indicator--idle" id="voiceStateIndicator" data-state="idle">
+      <span class="voice__state-dot" aria-hidden="true"></span>
+      <span class="voice__state-text" id="voiceStateText" data-i18n="voice.state.idle">Ready to listen</span>
+    </div>
+  </div>
+
+  <!-- Waveform Visualization -->
+  <div class="voice__waveform" id="voiceWaveform" aria-hidden="true" role="presentation">
+    <div class="waveform-bar" style="--delay:0s"></div>
+    <div class="waveform-bar" style="--delay:0.1s"></div>
+    <div class="waveform-bar" style="--delay:0.2s"></div>
+    <div class="waveform-bar" style="--delay:0.1s"></div>
+    <div class="waveform-bar" style="--delay:0s"></div>
+  </div>
+
+  <!-- Large Mic Button -->
+  <div class="voice__mic-wrap">
+    <button class="mic-btn mic-btn--voice" id="voiceMicBtn" data-action="toggle-listening"
+            aria-label="Start listening" aria-pressed="false" aria-live="polite">
+      <svg class="mic-btn__icon" viewBox="0 0 72 72" fill="none" aria-hidden="true">
+        <circle cx="36" cy="36" r="34" fill="rgba(255,255,255,0.15)"/>
+        <path d="M36 20a7 7 0 017 7v9a7 7 0 01-14 0v-9a7 7 0 017-7z" fill="white"/>
+        <path d="M48 36a12 12 0 01-24 0M36 48v5M31 53h10" stroke="white" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div class="mic-pulse-ring" id="micPulseRing" aria-hidden="true"></div>
+  </div>
+
+  <!-- Demo Examples Chips -->
+  <div class="voice__examples" aria-label="Try saying these">
+    <p class="voice__examples-label" data-i18n="voice.try_saying">Try saying:</p>
+    <div class="example-chips" role="list">
+      <button class="example-chip" role="listitem" data-action="use-example" data-example="show today's orders" data-i18n="voice.example.orders">Show today's orders</button>
+      <button class="example-chip" role="listitem" data-action="use-example" data-example="add product sambar powder" data-i18n="voice.example.add_product">Add Sambar Powder</button>
+      <button class="example-chip" role="listitem" data-action="use-example" data-example="create a promotional poster" data-i18n="voice.example.poster">Create a poster</button>
+      <button class="example-chip" role="listitem" data-action="use-example" data-example="how much did I earn this week" data-i18n="voice.example.earnings">This week's earnings</button>
+    </div>
+  </div>
+
+  <!-- Conversation History -->
+  <div class="voice__conversation" id="voiceConversation" aria-label="Conversation history" aria-live="polite">
+    <!-- Chat bubbles inserted by JS -->
+    <div class="chat-bubble chat-bubble--vaani" role="article" aria-label="VAANI said">
+      <div class="char-display char-display--bubble" data-character="vaani" aria-hidden="true"></div>
+      <div class="chat-bubble__content">
+        <p data-i18n="voice.welcome_msg">Namaste! I'm VAANI, your business partner. How can I help you today?</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Text Input Fallback -->
+  <div class="voice__text-input">
+    <div class="text-input-wrap">
+      <input type="text" id="voiceTextInput" class="form-input voice__input" placeholder="Type a message..." inputmode="text"
+             aria-label="Type your message to VAANI" data-i18n-placeholder="voice.text_placeholder">
+      <button class="btn btn--primary btn--icon" id="voiceSendBtn" data-action="send-text" aria-label="Send message">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Action Plan Confirmation Panel (shown after voice command) -->
+  <div class="voice__action-plan hidden" id="voiceActionPlan" role="dialog" aria-modal="false" aria-label="Confirm action plan" aria-live="assertive">
+    <div class="action-plan__header">
+      <div class="char-display char-display--xs" data-character="vaani" aria-hidden="true"></div>
+      <h3 class="action-plan__title" data-i18n="plan.title">Here's what I'll do:</h3>
+    </div>
+    <ol class="action-plan__steps" id="actionPlanSteps" role="list">
+      <!-- Steps injected by JS, e.g.: -->
+      <!-- <li class="action-plan__step">Add "Sambar Powder" at ₹80 · 50 units</li> -->
+    </ol>
+    <div class="action-plan__actions">
+      <button class="btn btn--success" data-action="confirm-plan" aria-label="Confirm and execute plan">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+        <span data-i18n="plan.confirm">Confirm</span>
+      </button>
+      <button class="btn btn--outline" data-action="edit-plan" aria-label="Edit plan details">
+        <span data-i18n="plan.edit">Edit</span>
+      </button>
+      <button class="btn btn--ghost" data-action="cancel-plan" aria-label="Cancel plan">
+        <span data-i18n="plan.cancel">Cancel</span>
+      </button>
+    </div>
+  </div>
+
+</section><!-- /voice -->
+
+
+<!-- ================================================================
+     SCREEN 5 · PRODUCTS
+     ================================================================ -->
+<section id="products" class="screen screen-products" role="main" aria-label="My Products">
+
+  <header class="screen-header">
+    <button class="btn btn--icon btn--ghost" data-action="go-back" aria-label="Back to dashboard">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <h2 class="screen-header__title" data-i18n="products.title">My Products</h2>
+    <button class="btn btn--primary btn--sm" data-action="add-product" data-screen="product-form" aria-label="Add a new product">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+      <span data-i18n="products.add">Add</span>
+    </button>
+  </header>
+
+  <!-- Search + Filter -->
+  <div class="screen-search">
+    <div class="search-input-wrap">
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="search" id="productSearch" class="form-input search-input" placeholder="Search products..."
+             aria-label="Search your products" data-i18n-placeholder="products.search" inputmode="search">
+    </div>
+    <div class="filter-tabs" role="group" aria-label="Filter by category">
+      <button class="filter-tab active" data-filter="all" data-i18n="filter.all">All</button>
+      <button class="filter-tab" data-filter="food" data-i18n="filter.food">Food</button>
+      <button class="filter-tab" data-filter="bakery" data-i18n="filter.bakery">Bakery</button>
+      <button class="filter-tab" data-filter="crafts" data-i18n="filter.crafts">Crafts</button>
+    </div>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="products-grid" id="productsGrid" role="list" aria-label="Your products" aria-live="polite">
+
+    <!-- Product Card (Template — repeated by JS) -->
+    <article class="product-card" role="listitem" data-product-id="1">
+      <div class="product-card__img-wrap">
+        <img src="/static/img/placeholder-product.svg" alt="Sambar Powder" class="product-card__img" loading="lazy">
+        <span class="product-card__stock-badge product-card__stock-badge--ok" aria-label="50 in stock">50 pcs</span>
+      </div>
+      <div class="product-card__body">
+        <h3 class="product-card__name">Sambar Powder</h3>
+        <div class="product-card__prices">
+          <span class="product-card__price">₹80 / 100g</span>
+          <span class="product-card__min-price" aria-label="Minimum price: 65 rupees">Min: ₹65</span>
+        </div>
+        <div class="product-card__actions">
+          <button class="btn btn--outline btn--xs" data-action="edit-product" data-product-id="1" aria-label="Edit Sambar Powder">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <span data-i18n="action.edit">Edit</span>
+          </button>
+          <button class="btn btn--ghost btn--xs btn--danger" data-action="delete-product" data-product-id="1" aria-label="Delete Sambar Powder">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Low stock product example -->
+    <article class="product-card product-card--low-stock" role="listitem" data-product-id="2">
+      <div class="product-card__img-wrap">
+        <img src="/static/img/placeholder-product.svg" alt="Coconut Chutney" class="product-card__img" loading="lazy">
+        <span class="product-card__stock-badge product-card__stock-badge--low" aria-label="Only 2 in stock">2 pcs ⚠️</span>
+      </div>
+      <div class="product-card__body">
+        <h3 class="product-card__name">Coconut Chutney</h3>
+        <div class="product-card__prices">
+          <span class="product-card__price">₹40 / 200g</span>
+          <span class="product-card__min-price">Min: ₹30</span>
+        </div>
+        <div class="product-card__actions">
+          <button class="btn btn--outline btn--xs" data-action="edit-product" data-product-id="2" aria-label="Edit Coconut Chutney">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <span data-i18n="action.edit">Edit</span>
+          </button>
+          <button class="btn btn--ghost btn--xs btn--danger" data-action="delete-product" data-product-id="2" aria-label="Delete Coconut Chutney">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+          </button>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state hidden" id="productsEmpty" role="status">
+    <div class="char-display char-display--md" data-character="vaani" aria-hidden="true"></div>
+    <h3 class="empty-state__title" data-i18n="products.empty.title">No products yet!</h3>
+    <p class="empty-state__desc" data-i18n="products.empty.desc">Add your first product and start selling today.</p>
+    <button class="btn btn--primary" data-action="add-product" data-screen="product-form" data-i18n="products.add_first">Add First Product</button>
+  </div>
+
+</section><!-- /products -->
+
+
+<!-- ================================================================
+     SCREEN 6 · PRODUCT FORM (Add / Edit)
+     ================================================================ -->
+<section id="product-form" class="screen screen-product-form" role="region" aria-label="Add or Edit Product">
+
+  <header class="screen-header">
+    <button class="btn btn--icon btn--ghost" data-action="go-back" aria-label="Go back to products">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <h2 class="screen-header__title" id="productFormTitle" data-i18n="product_form.title.add">Add Product</h2>
+    <button class="btn btn--ghost btn--sm btn--danger" data-action="delete-current-product" id="deleteProductBtn" aria-label="Delete this product" style="display:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+    </button>
+  </header>
+
+  <div class="form-layout">
+    <!-- Product Preview (live) -->
+    <aside class="product-preview" aria-label="Product preview">
+      <div class="product-preview__card">
+        <img id="productPreviewImg" src="/static/img/placeholder-product.svg" alt="Product preview" class="product-preview__img">
+        <div class="product-preview__body">
+          <h3 class="product-preview__name" id="productPreviewName">Product Name</h3>
+          <span class="product-preview__price" id="productPreviewPrice">₹0</span>
+        </div>
+      </div>
+      <p class="product-preview__hint" data-i18n="product_form.preview_hint">Live preview of your product card</p>
+    </aside>
+
+    <form class="product-form" id="productFormEl" novalidate aria-label="Product details form" data-action="submit-product">
+      <!-- Image Upload -->
+      <div class="form-group">
+        <label class="form-label" for="productImageUpload" data-i18n="product_form.image">Product Photo</label>
+        <div class="image-upload-area" id="imageUploadArea" role="button" tabindex="0" aria-label="Click to upload product image">
+          <input type="file" id="productImageUpload" name="product_image" accept="image/*" capture="environment" class="sr-only" aria-label="Upload product image">
+          <div class="image-upload-area__placeholder" id="imageUploadPlaceholder">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#6B21A8" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span data-i18n="product_form.image_upload">Tap to add photo</span>
+          </div>
+          <img id="productImagePreview" src="" alt="" class="image-upload-area__preview hidden">
+        </div>
+      </div>
+
+      <!-- Product Name -->
+      <div class="form-group">
+        <label class="form-label" for="productName" data-i18n="product_form.name">Product Name <span class="required" aria-hidden="true">*</span></label>
+        <input class="form-input" type="text" id="productName" name="product_name"
+               placeholder="e.g. Sambar Powder 100g" required aria-required="true"
+               inputmode="text" data-i18n-placeholder="product_form.name_ph">
+        <span class="form-error" id="productNameError" role="alert" aria-live="polite"></span>
+      </div>
+
+      <!-- Description with AI Generate -->
+      <div class="form-group">
+        <label class="form-label" for="productDesc" data-i18n="product_form.desc">Description</label>
+        <div class="textarea-with-action">
+          <textarea class="form-input form-textarea" id="productDesc" name="product_description"
+                    rows="3" placeholder="Describe your product..." inputmode="text"
+                    data-i18n-placeholder="product_form.desc_ph"></textarea>
+          <button type="button" class="btn btn--secondary btn--xs" data-action="ai-generate-desc" aria-label="Generate description with AI">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span data-i18n="product_form.ai_desc">AI Generate</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category -->
+      <div class="form-group">
+        <label class="form-label" for="productCategory" data-i18n="product_form.category">Category</label>
+        <select class="form-input form-select" id="productCategory" name="product_category" aria-required="true">
+          <option value="" data-i18n="product_form.category_ph">Select a category</option>
+          <option value="food" data-i18n="biz.food">Food & Tiffin</option>
+          <option value="bakery" data-i18n="biz.bakery">Bakery & Sweets</option>
+          <option value="boutique" data-i18n="biz.boutique">Boutique & Fashion</option>
+          <option value="crafts" data-i18n="biz.crafts">Crafts & Handicrafts</option>
+          <option value="rural" data-i18n="biz.rural">Rural & Agri Products</option>
+        </select>
+      </div>
+
+      <!-- Price + Min Price -->
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="productPrice" data-i18n="product_form.price">Price (₹) <span class="required" aria-hidden="true">*</span></label>
+          <input class="form-input" type="number" id="productPrice" name="product_price"
+                 placeholder="80" min="0" step="1" required aria-required="true" inputmode="decimal">
+          <span class="form-hint" data-i18n="product_form.price_hint">Your selling price</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="productMinPrice" data-i18n="product_form.min_price">Min. Price (₹)</label>
+          <input class="form-input" type="number" id="productMinPrice" name="product_min_price"
+                 placeholder="65" min="0" step="1" inputmode="decimal">
+          <span class="form-hint" data-i18n="product_form.min_price_hint">Lowest you'll accept</span>
+        </div>
+      </div>
+
+      <!-- Stock -->
+      <div class="form-group">
+        <label class="form-label" for="productStock" data-i18n="product_form.stock">Stock Quantity <span class="required" aria-hidden="true">*</span></label>
+        <input class="form-input" type="number" id="productStock" name="product_stock"
+               placeholder="50" min="0" step="1" required aria-required="true" inputmode="numeric">
+      </div>
+
+      <!-- Availability Toggle -->
+      <div class="form-group form-group--inline">
+        <label class="form-label" for="productAvailable" data-i18n="product_form.available">Available for Sale</label>
+        <label class="toggle-switch">
+          <input type="checkbox" id="productAvailable" name="product_available" checked>
+          <span class="toggle-switch__track"></span>
+          <span class="toggle-switch__thumb"></span>
+        </label>
+      </div>
+
+      <!-- Save Button -->
+      <button type="submit" class="btn btn--primary btn--lg btn--full" data-action="save-product">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span data-i18n="product_form.save">Save Product</span>
+      </button>
+    </form>
+  </div>
+
+</section><!-- /product-form -->
+
+
+<!-- ================================================================
+     SCREEN 7 · ORDERS
+     ================================================================ -->
+<section id="orders" class="screen screen-orders" role="main" aria-label="Orders">
+
+  <header class="screen-header">
+    <button class="btn btn--icon btn--ghost" data-action="go-back" aria-label="Go back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <h2 class="screen-header__title" data-i18n="orders.title">Orders</h2>
+    <button class="btn btn--outline btn--sm" data-action="export-orders" aria-label="Export orders">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span data-i18n="orders.export">Export</span>
+    </button>
+  </header>
+
+  <!-- Filter Tabs -->
+  <nav class="order-tabs" role="tablist" aria-label="Filter orders by status">
+    <button class="order-tab active" data-filter="all" role="tab" aria-selected="true" data-i18n="orders.filter.all">All</button>
+    <button class="order-tab" data-filter="new" role="tab" aria-selected="false">
+      <span data-i18n="orders.filter.new">New</span>
+      <span class="tab-count" id="tabCountNew" aria-label="3 new orders">3</span>
+    </button>
+    <button class="order-tab" data-filter="active" role="tab" aria-selected="false" data-i18n="orders.filter.active">Active</button>
+    <button class="order-tab" data-filter="completed" role="tab" aria-selected="false" data-i18n="orders.filter.completed">Completed</button>
+  </nav>
+
+  <!-- Orders List -->
+  <ul class="orders-list" id="ordersList" role="list" aria-label="Orders" aria-live="polite">
+
+    <!-- Order Card (new) -->
+    <li class="order-card order-card--new" role="listitem" data-order-id="019">
+      <div class="order-card__header">
+        <div class="order-card__customer">
+          <span class="order-card__avatar" aria-hidden="true"><i data-lucide="user" data-size="18"></i></span>
+          <div>
+            <strong class="order-card__name">Kavitha R.</strong>
+            <span class="order-card__id">#019</span>
+          </div>
+        </div>
+        <span class="status-badge status-badge--new" role="status" data-i18n="status.new">New</span>
+      </div>
+      <div class="order-card__body">
+        <p class="order-card__product">Sambar Powder × 2 · Rasam Powder × 1</p>
+        <div class="order-card__meta">
+          <span class="order-card__amount" aria-label="Total: 240 rupees">₹240</span>
+          <span class="order-card__date">Today, 9:30 AM</span>
+        </div>
+      </div>
+      <div class="order-card__actions">
+        <button class="btn btn--primary btn--sm" data-action="update-order-status" data-order-id="019" data-next-status="active" aria-label="Mark order 019 as active">
+          <span data-i18n="orders.action.accept">Accept Order</span>
+        </button>
+        <button class="btn btn--ghost btn--sm" data-action="contact-customer" data-order-id="019" aria-label="Contact Kavitha via WhatsApp">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.14 1.2 2 2 0 012.11 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/></svg>
+          <span data-i18n="orders.action.contact">Contact</span>
+        </button>
+      </div>
+    </li>
+
+    <!-- Order Card (active) -->
+    <li class="order-card order-card--active" role="listitem" data-order-id="018">
+      <div class="order-card__header">
+        <div class="order-card__customer">
+          <span class="order-card__avatar" aria-hidden="true"><i data-lucide="user" data-size="18"></i></span>
+          <div>
+            <strong class="order-card__name">Ranjitha M.</strong>
+            <span class="order-card__id">#018</span>
+          </div>
+        </div>
+        <span class="status-badge status-badge--active" role="status" data-i18n="status.active">Active</span>
+      </div>
+      <div class="order-card__body">
+        <p class="order-card__product">Coconut Chutney × 1</p>
+        <div class="order-card__meta">
+          <span class="order-card__amount">₹40</span>
+          <span class="order-card__date">Yesterday, 2:00 PM</span>
+        </div>
+      </div>
+      <div class="order-card__actions">
+        <button class="btn btn--success btn--sm" data-action="update-order-status" data-order-id="018" data-next-status="completed" aria-label="Mark order 018 as completed">
+          <span data-i18n="orders.action.complete">Mark Delivered</span>
+        </button>
+      </div>
+    </li>
+
+  </ul>
+
+  <!-- Empty State -->
+  <div class="empty-state hidden" id="ordersEmpty" role="status">
+    <div class="char-display char-display--md" data-character="vaani" aria-hidden="true"></div>
+    <h3 class="empty-state__title" data-i18n="orders.empty.title">No orders yet</h3>
+    <p class="empty-state__desc" data-i18n="orders.empty.desc">When customers place orders, they'll appear here.</p>
+  </div>
+
+</section><!-- /orders -->
+
+
+<!-- ================================================================
+     SCREEN 8 · INVENTORY
+     ================================================================ -->
+<section id="inventory" class="screen screen-inventory" role="main" aria-label="Inventory Management">
+
+  <header class="screen-header">
+    <button class="btn btn--icon btn--ghost" data-action="go-back" aria-label="Go back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <h2 class="screen-header__title" data-i18n="inventory.title">Inventory</h2>
+  </header>
+
+  <!-- Low Stock Alert Banner -->
+  <div class="alert-banner alert-banner--warning" id="lowStockBanner" role="alert" aria-live="polite">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <span><strong data-i18n="inventory.low_stock_alert">Low Stock Alert:</strong> <span id="lowStockCount">3 products</span> <span data-i18n="inventory.low_stock_msg">need restocking soon.</span></span>
+  </div>
+
+  <!-- Inventory Table -->
+  <div class="inventory-table-wrap" role="region" aria-label="Stock levels">
+    <table class="inventory-table" aria-label="Inventory">
+      <thead>
+        <tr>
+          <th scope="col" data-i18n="inventory.col.product">Product</th>
+          <th scope="col" data-i18n="inventory.col.stock">In Stock</th>
+          <th scope="col" data-i18n="inventory.col.adjust">Adjust</th>
+        </tr>
+      </thead>
+      <tbody id="inventoryTableBody" aria-live="polite">
+        <tr class="inventory-row">
+          <td class="inventory-row__product">
+            <strong>Sambar Powder</strong>
+            <span class="inventory-row__category">Food</span>
+          </td>
+          <td class="inventory-row__stock">
+            <span class="stock-level stock-level--ok" aria-label="50 units in stock">50</span>
+          </td>
+          <td class="inventory-row__adjust">
+            <div class="stock-adjuster" role="group" aria-label="Adjust stock for Sambar Powder">
+              <button class="stock-adjuster__btn stock-adjuster__btn--minus" data-action="adjust-stock" data-product="1" data-delta="-1" aria-label="Remove one from Sambar Powder stock">−</button>
+              <input type="number" class="stock-adjuster__input" value="50" min="0" aria-label="Current stock for Sambar Powder" data-product="1">
+              <button class="stock-adjuster__btn stock-adjuster__btn--plus" data-action="adjust-stock" data-product="1" data-delta="1" aria-label="Add one to Sambar Powder stock">+</button>
+            </div>
+          </td>
+        </tr>
+        <tr class="inventory-row inventory-row--low">
+          <td class="inventory-row__product">
+            <strong>Coconut Chutney</strong>
+            <span class="inventory-row__category">Food</span>
+          </td>
+          <td class="inventory-row__stock">
+            <span class="stock-level stock-level--low" aria-label="Only 2 units in stock">2 <i data-lucide="alert-triangle" data-size="14"></i></span>
+          </td>
+          <td class="inventory-row__adjust">
+            <div class="stock-adjuster" role="group" aria-label="Adjust stock for Coconut Chutney">
+              <button class="stock-adjuster__btn stock-adjuster__btn--minus" data-action="adjust-stock" data-product="2" data-delta="-1" aria-label="Remove one">−</button>
+              <input type="number" class="stock-adjuster__input" value="2" min="0" aria-label="Current stock for Coconut Chutney" data-product="2">
+              <button class="stock-adjuster__btn stock-adjuster__btn--plus" data-action="adjust-stock" data-product="2" data-delta="1" aria-label="Add one">+</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Stock History -->
+  <section class="stock-history" aria-label="Recent stock adjustments">
+    <h3 class="section-title" data-i18n="inventory.history">Recent Adjustments</h3>
+    <ul class="history-list" id="stockHistoryList" role="list" aria-live="polite">
+      <li class="history-item" role="listitem">
+        <span class="history-item__dot history-item__dot--add" aria-hidden="true">+</span>
+        <div class="history-item__content">
+          <strong>Sambar Powder</strong> +20 units
+          <span class="history-item__meta">Today, 8:00 AM</span>
+        </div>
+      </li>
+      <li class="history-item" role="listitem">
+        <span class="history-item__dot history-item__dot--remove" aria-hidden="true">−</span>
+        <div class="history-item__content">
+          <strong>Coconut Chutney</strong> −3 units (order #018)
+          <span class="history-item__meta">Yesterday, 2:05 PM</span>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+</section><!-- /inventory -->
+
+
+<!-- ================================================================
+     SCREEN 9 · PROMOTIONS (Promotional Studio)
+     ================================================================ -->
+<section id="promotions" class="screen screen-promotions" role="main" aria-label="Promotional Studio">
+
+  <header class="screen-header">
+    <button class="btn btn--icon btn--ghost" data-action="go-back" aria-label="Go back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <h2 class="screen-header__title" data-i18n="promotions.title">Promotional Studio</h2>
+  </header>
+
+  <div class="promotions-body">
+
+    <!-- Step 1: Select Product -->
+    <div class="promo-step" data-promo-step="1">
+      <label class="promo-step__label" for="promoProductSelect">
+        <span class="promo-step__num" aria-hidden="true">1</span>
+        <span data-i18n="promotions.step1">Choose a product to promote</span>
+      </label>
+      <select class="form-input form-select" id="promoProductSelect" aria-required="true" aria-label="Select a product to promote">
+        <option value="" data-i18n="promotions.product_ph">Select a product...</option>
+        <option value="1">Sambar Powder</option>
+        <option value="2">Coconut Chutney</option>
+      </select>
+    </div>
+
+    <!-- Step 2: Template Grid -->
+    <div class="promo-step" data-promo-step="2">
+      <p class="promo-step__label">
+        <span class="promo-step__num" aria-hidden="true">2</span>
+        <span data-i18n="promotions.step2">Pick a poster template</span>
+      </p>
+      <div class="template-grid" role="radiogroup" aria-label="Poster template">
+        <label class="template-card" data-template="food">
+          <input type="radio" name="poster_template" value="food" class="sr-only">
+          <div class="template-card__preview template-card__preview--food" aria-hidden="true">
+            <span class="template-card__emoji"><i data-lucide="utensils" data-size="22"></i></span>
+          </div>
+          <span class="template-card__name" data-i18n="template.food">Food Special</span>
+        </label>
+        <label class="template-card" data-template="bakery">
+          <input type="radio" name="poster_template" value="bakery" class="sr-only">
+          <div class="template-card__preview template-card__preview--bakery" aria-hidden="true">
+            <span class="template-card__emoji"><i data-lucide="cake" data-size="22"></i></span>
+          </div>
+          <span class="template-card__name" data-i18n="template.bakery">Bakery Delight</span>
+        </label>
+        <label class="template-card" data-template="boutique">
+          <input type="radio" name="poster_template" value="boutique" class="sr-only">
+          <div class="template-card__preview template-card__preview--boutique" aria-hidden="true">
+            <span class="template-card__emoji"><i data-lucide="scissors" data-size="22"></i></span>
+          </div>
+          <span class="template-card__name" data-i18n="template.boutique">Boutique Chic</span>
+        </label>
+        <label class="template-card" data-template="crafts">
+          <input type="radio" name="poster_template" value="crafts" class="sr-only">
+          <div class="template-card__preview template-card__preview--crafts" aria-hidden="true">
+            <span class="template-card__emoji"><i data-lucide="palette" data-size="22"></i></span>
+          </div>
+          <span class="template-card__name" data-i18n="template.crafts">Handmade Magic</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Step 3: Language Selector -->
+    <div class="promo-step" data-promo-step="3">
+      <p class="promo-step__label">
+        <span class="promo-step__num" aria-hidden="true">3</span>
+        <span data-i18n="promotions.step3">Poster language</span>
+      </p>
+      <div class="lang-pills" role="group" aria-label="Poster language">
+        <button class="lang-pill active" data-lang="en" aria-pressed="true">English</button>
+        <button class="lang-pill" data-lang="ta" aria-pressed="false">தமிழ்</button>
+        <button class="lang-pill" data-lang="hi" aria-pressed="false">हिंदी</button>
+        <button class="lang-pill" data-lang="kn" aria-pressed="false">ಕನ್ನಡ</button>
+      </div>
+    </div>
+
+    <!-- Generate Button -->
+    <button class="btn btn--primary btn--lg btn--full" id="generatePosterBtn" data-action="generate-poster" aria-label="Generate promotional poster">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span data-i18n="promotions.generate">Generate Poster</span>
+    </button>
+
+    <!-- Poster Preview -->
+    <div class="poster-preview hidden" id="posterPreview" role="region" aria-label="Generated poster preview">
+      <h3 class="section-title" data-i18n="promotions.preview">Your Poster</h3>
+      <div class="poster-canvas-wrap">
+        <canvas id="posterCanvas" width="400" height="400" aria-label="Promotional poster" role="img"></canvas>
+      </div>
+      <div class="poster-actions">
+        <button class="btn btn--primary" id="downloadPosterBtn" data-action="download-poster" aria-label="Download poster as image">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="promotions.download">Download</span>
+        </button>
+        <button class="btn btn--success" id="whatsappShareBtn" data-action="share-whatsapp" aria-label="Share poster on WhatsApp">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.999 2.003C6.477 2.003 2 6.481 2 12.003c0 1.961.527 3.859 1.512 5.44L2 22l4.666-1.473A9.953 9.953 0 0012 21.998c5.523 0 10-4.479 10-10.002 0-5.516-4.477-9.993-10.001-9.993z"/></svg>
+          <span data-i18n="promotions.whatsapp">Share on WhatsApp</span>
+        </button>
+      </div>
+      <!-- Share Link -->
+      <div class="share-link-section">
+        <label class="form-label" for="shareLinkInput" data-i18n="promotions.share_link">Share via link</label>
+        <div class="share-link-wrap">
+          <input type="url" id="shareLinkInput" class="form-input" readonly aria-label="Shareable link" value="https://vaani.app/p/your-business">
+          <button class="btn btn--outline btn--sm" data-action="copy-link" aria-label="Copy shareable link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            <span data-i18n="action.copy">Copy</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section><!-- /promotions -->
+
+
+<!-- ================================================================
+     SCREEN 10 · INSIGHTS
+     ================================================================ -->
+<section id="insights" class="screen screen-insights" role="main" aria-label="Business Insights">
+
+  <header class="screen-header">
+    <button class="btn btn--icon btn--ghost" data-action="go-back" aria-label="Go back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <h2 class="screen-header__title" data-i18n="insights.title">Business Insights</h2>
+    <div class="period-selector" role="group" aria-label="Select time period">
+      <button class="period-btn active" data-period="week" data-i18n="period.week">Week</button>
+      <button class="period-btn" data-period="month" data-i18n="period.month">Month</button>
+      <button class="period-btn" data-period="year" data-i18n="period.year">Year</button>
+    </div>
+  </header>
+
+  <!-- Summary Cards -->
+  <div class="insights-summary" role="list">
+    <article class="insight-card insight-card--revenue" role="listitem">
+      <div class="insight-card__icon" aria-hidden="true"><i data-lucide="indian-rupee" data-size="22"></i></div>
+      <div class="insight-card__value" id="insightRevenue">₹4,250</div>
+      <div class="insight-card__label" data-i18n="insights.revenue">Total Revenue</div>
+      <div class="insight-card__trend insight-card__trend--up" aria-label="12% increase">▲ 12%</div>
+    </article>
+    <article class="insight-card insight-card--orders" role="listitem">
+      <div class="insight-card__icon" aria-hidden="true"><i data-lucide="clipboard-list" data-size="22"></i></div>
+      <div class="insight-card__value" id="insightOrders">33</div>
+      <div class="insight-card__label" data-i18n="insights.orders">Total Orders</div>
+      <div class="insight-card__trend insight-card__trend--up" aria-label="8% increase">▲ 8%</div>
+    </article>
+    <article class="insight-card insight-card--bestseller" role="listitem">
+      <div class="insight-card__icon" aria-hidden="true">⭐</div>
+      <div class="insight-card__value" id="insightBestSeller">Sambar Powder</div>
+      <div class="insight-card__label" data-i18n="insights.best_seller">Best Seller</div>
+    </article>
+    <article class="insight-card insight-card--month" role="listitem">
+      <div class="insight-card__icon" aria-hidden="true"><i data-lucide="calendar" data-size="22"></i></div>
+      <div class="insight-card__value" id="insightThisMonth">₹1,890</div>
+      <div class="insight-card__label" data-i18n="insights.this_month">This Month</div>
+      <div class="insight-card__trend insight-card__trend--down" aria-label="3% decrease">▼ 3%</div>
+    </article>
+  </div>
+
+  <!-- Sales Chart (CSS Bar Chart) -->
+  <section class="chart-section" aria-label="Sales chart">
+    <h3 class="section-title" data-i18n="insights.chart_title">Sales This Week</h3>
+    <div class="bar-chart" id="salesBarChart" role="img" aria-label="Bar chart showing sales per day this week">
+      <div class="bar-chart__bars">
+        <div class="bar-chart__bar" style="--bar-height: 60%" aria-label="Monday: 60% of max sales">
+          <span class="bar-chart__label">Mon</span>
+        </div>
+        <div class="bar-chart__bar" style="--bar-height: 80%" aria-label="Tuesday: 80% of max sales">
+          <span class="bar-chart__label">Tue</span>
+        </div>
+        <div class="bar-chart__bar bar-chart__bar--today" style="--bar-height: 45%" aria-label="Wednesday (today): 45% of max sales">
+          <span class="bar-chart__label">Wed</span>
+        </div>
+        <div class="bar-chart__bar" style="--bar-height: 90%" aria-label="Thursday: 90% of max sales">
+          <span class="bar-chart__label">Thu</span>
+        </div>
+        <div class="bar-chart__bar" style="--bar-height: 70%" aria-label="Friday: 70% of max sales">
+          <span class="bar-chart__label">Fri</span>
+        </div>
+        <div class="bar-chart__bar" style="--bar-height: 50%" aria-label="Saturday: 50% of max sales">
+          <span class="bar-chart__label">Sat</span>
+        </div>
+        <div class="bar-chart__bar" style="--bar-height: 30%" aria-label="Sunday: 30% of max sales">
+          <span class="bar-chart__label">Sun</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Best Selling Products -->
+  <section class="best-sellers" aria-label="Best selling products">
+    <h3 class="section-title" data-i18n="insights.best_sellers">Best Selling Products</h3>
+    <ol class="best-sellers-list" role="list">
+      <li class="best-seller-item" role="listitem">
+        <span class="best-seller-item__rank rank-1" aria-hidden="true">1</span>
+        <div class="best-seller-item__info">
+          <strong class="best-seller-item__name">Sambar Powder</strong>
+          <span class="best-seller-item__sales" aria-label="12 units sold">12 sold</span>
+        </div>
+        <div class="best-seller-item__bar-wrap" aria-hidden="true">
+          <div class="best-seller-item__bar" style="width: 90%"></div>
+        </div>
+        <span class="best-seller-item__revenue">₹960</span>
+      </li>
+      <li class="best-seller-item" role="listitem">
+        <span class="best-seller-item__rank rank-2" aria-hidden="true">2</span>
+        <div class="best-seller-item__info">
+          <strong class="best-seller-item__name">Rasam Powder</strong>
+          <span class="best-seller-item__sales" aria-label="8 units sold">8 sold</span>
+        </div>
+        <div class="best-seller-item__bar-wrap" aria-hidden="true">
+          <div class="best-seller-item__bar" style="width: 60%"></div>
+        </div>
+        <span class="best-seller-item__revenue">₹640</span>
+      </li>
+      <li class="best-seller-item" role="listitem">
+        <span class="best-seller-item__rank rank-3" aria-hidden="true">3</span>
+        <div class="best-seller-item__info">
+          <strong class="best-seller-item__name">Coconut Chutney</strong>
+          <span class="best-seller-item__sales" aria-label="5 units sold">5 sold</span>
+        </div>
+        <div class="best-seller-item__bar-wrap" aria-hidden="true">
+          <div class="best-seller-item__bar" style="width: 40%"></div>
+        </div>
+        <span class="best-seller-item__revenue">₹200</span>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Recent Customer Activity -->
+  <section class="customer-activity" aria-label="Recent customer activity">
+    <h3 class="section-title" data-i18n="insights.recent_customers">Recent Customers</h3>
+    <ul class="customer-list" role="list">
+      <li class="customer-item" role="listitem">
+        <span class="customer-item__avatar" aria-hidden="true"><i data-lucide="user" data-size="18"></i></span>
+        <div class="customer-item__info">
+          <strong>Kavitha R.</strong>
+          <span class="customer-item__detail">3 orders · ₹480</span>
+        </div>
+        <span class="customer-item__badge customer-item__badge--new" data-i18n="customer.new">New</span>
+      </li>
+      <li class="customer-item" role="listitem">
+        <span class="customer-item__avatar" aria-hidden="true"><i data-lucide="user" data-size="18"></i></span>
+        <div class="customer-item__info">
+          <strong>Ranjitha M.</strong>
+          <span class="customer-item__detail">7 orders · ₹1,120</span>
+        </div>
+        <span class="customer-item__badge customer-item__badge--loyal" data-i18n="customer.loyal">Loyal</span>
+      </li>
+    </ul>
+  </section>
+
+</section><!-- /insights -->
+
+
+<!-- ================================================================
+     SCREEN 11 · SETTINGS
+     ================================================================ -->
+<section id="settings" class="screen screen-settings" role="region" aria-label="Settings">
+
+  <header class="screen-header">
+    <button class="btn btn--icon btn--ghost" data-action="go-back" aria-label="Go back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <h2 class="screen-header__title" data-i18n="settings.title">Settings</h2>
+  </header>
+
+  <div class="settings-body">
+
+    <!-- Profile Section -->
+    <section class="settings-section" aria-label="Profile settings">
+      <h3 class="settings-section__title" data-i18n="settings.profile">Profile</h3>
+      <div class="settings-section__body">
+        <div class="form-group">
+          <label class="form-label" for="settingName" data-i18n="settings.name">Your Name</label>
+          <input class="form-input" type="text" id="settingName" name="user_name" placeholder="Priya Sharma" autocomplete="given-name">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="settingBizName" data-i18n="settings.biz_name">Business Name</label>
+          <input class="form-input" type="text" id="settingBizName" name="business_name" placeholder="Priya's Kitchen" autocomplete="organization">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="settingPhone" data-i18n="settings.phone">Phone Number</label>
+          <input class="form-input" type="tel" id="settingPhone" name="phone" placeholder="+91 98765 43210" autocomplete="tel" inputmode="tel">
+        </div>
+        <button class="btn btn--outline btn--sm" data-action="save-profile" data-i18n="settings.save_profile">Save Profile</button>
+      </div>
+    </section>
+
+    <!-- Language Settings -->
+    <section class="settings-section" aria-label="Language settings">
+      <h3 class="settings-section__title" data-i18n="settings.language">Preferred Language</h3>
+      <div class="settings-section__body">
+        <div class="lang-selector-grid" role="radiogroup" aria-label="Language preference">
+          <label class="lang-option-card">
+            <input type="radio" name="settings_lang" value="en" class="sr-only" checked>
+            <span class="lang-option-card__native">English</span>
+          </label>
+          <label class="lang-option-card">
+            <input type="radio" name="settings_lang" value="ta" class="sr-only">
+            <span class="lang-option-card__native">தமிழ்</span>
+          </label>
+          <label class="lang-option-card">
+            <input type="radio" name="settings_lang" value="hi" class="sr-only">
+            <span class="lang-option-card__native">हिंदी</span>
+          </label>
+          <label class="lang-option-card">
+            <input type="radio" name="settings_lang" value="kn" class="sr-only">
+            <span class="lang-option-card__native">ಕನ್ನಡ</span>
+          </label>
+          <label class="lang-option-card">
+            <input type="radio" name="settings_lang" value="ml" class="sr-only">
+            <span class="lang-option-card__native">മലയാളം</span>
+          </label>
+          <label class="lang-option-card">
+            <input type="radio" name="settings_lang" value="te" class="sr-only">
+            <span class="lang-option-card__native">తెలుగు</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Voice Settings -->
+    <section class="settings-section" aria-label="Voice settings">
+      <h3 class="settings-section__title" data-i18n="settings.voice">Voice Settings</h3>
+      <div class="settings-section__body">
+        <div class="form-group">
+          <label class="form-label" for="voiceSpeed" data-i18n="settings.voice_speed">Speech Speed</label>
+          <input type="range" id="voiceSpeed" name="voice_speed" min="0.5" max="2" step="0.1" value="1"
+                 class="form-range" aria-label="Speech speed control" aria-valuemin="0.5" aria-valuemax="2" aria-valuenow="1">
+          <div class="range-labels">
+            <span data-i18n="settings.voice_slow">Slow</span>
+            <span data-i18n="settings.voice_normal">Normal</span>
+            <span data-i18n="settings.voice_fast">Fast</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ttsLang" data-i18n="settings.tts_lang">Text-to-Speech Language</label>
+          <select class="form-input form-select" id="ttsLang" name="tts_language" aria-label="Choose language for text-to-speech">
+            <option value="en-IN">English (India)</option>
+            <option value="ta-IN">Tamil</option>
+            <option value="hi-IN">Hindi</option>
+            <option value="kn-IN">Kannada</option>
+            <option value="ml-IN">Malayalam</option>
+            <option value="te-IN">Telugu</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Character Selection -->
+    <section class="settings-section" aria-label="Character selection">
+      <h3 class="settings-section__title" data-i18n="settings.character">Your VAANI Character</h3>
+      <div class="settings-section__body">
+        <div class="char-selection-grid" role="radiogroup" aria-label="Choose your VAANI character">
+          <label class="char-select-option">
+            <input type="radio" name="user_character" value="vaani" class="sr-only" checked>
+            <div class="char-display char-display--sm" data-character="vaani" aria-label="VAANI AI partner character"></div>
+            <span>VAANI</span>
+          </label>
+          <label class="char-select-option">
+            <input type="radio" name="user_character" value="meera" class="sr-only">
+            <div class="char-display char-display--sm" data-character="meera" aria-label="Meera food entrepreneur character"></div>
+            <span>Meera</span>
+          </label>
+          <label class="char-select-option">
+            <input type="radio" name="user_character" value="anu" class="sr-only">
+            <div class="char-display char-display--sm" data-character="anu" aria-label="Anu home baker character"></div>
+            <span>Anu</span>
+          </label>
+          <label class="char-select-option">
+            <input type="radio" name="user_character" value="kavya" class="sr-only">
+            <div class="char-display char-display--sm" data-character="kavya" aria-label="Kavya boutique character"></div>
+            <span>Kavya</span>
+          </label>
+          <label class="char-select-option">
+            <input type="radio" name="user_character" value="priya" class="sr-only">
+            <div class="char-display char-display--sm" data-character="priya" aria-label="Priya crafts character"></div>
+            <span>Priya</span>
+          </label>
+          <label class="char-select-option">
+            <input type="radio" name="user_character" value="lakshmi" class="sr-only">
+            <div class="char-display char-display--sm" data-character="lakshmi" aria-label="Lakshmi rural entrepreneur character"></div>
+            <span>Lakshmi</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy -->
+    <section class="settings-section" aria-label="Privacy settings">
+      <h3 class="settings-section__title" data-i18n="settings.privacy">Privacy</h3>
+      <div class="settings-section__body">
+        <div class="form-group form-group--inline">
+          <label class="form-label" for="locationConsent" data-i18n="settings.location">Share Location for Discovery</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="locationConsent" name="location_consent">
+            <span class="toggle-switch__track"></span>
+            <span class="toggle-switch__thumb"></span>
+          </label>
+        </div>
+        <p class="settings-hint" data-i18n="settings.location_hint">Helps local customers find your business. You can turn this off anytime.</p>
+      </div>
+    </section>
+
+    <!-- About VAANI -->
+    <section class="settings-section" aria-label="About VAANI">
+      <h3 class="settings-section__title" data-i18n="settings.about">About VAANI</h3>
+      <div class="settings-section__body settings-about">
+        <div class="char-display char-display--sm" data-character="vaani" aria-hidden="true"></div>
+        <div>
+          <p class="settings-about__text" data-i18n="settings.about_desc">VAANI is an AI-powered business companion designed for Indian women entrepreneurs. Version 1.0</p>
+          <p class="settings-about__tagline"><em>Her Voice. Her Business. Her Future.</em></p>
+          <div class="settings-about__links">
+            <button class="btn btn--ghost btn--xs" data-action="show-tos" data-i18n="settings.tos">Terms of Service</button>
+            <button class="btn btn--ghost btn--xs" data-action="show-privacy" data-i18n="settings.privacy_policy">Privacy Policy</button>
+            <button class="btn btn--ghost btn--xs" data-action="show-help" data-i18n="settings.help">Help & Support</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Logout -->
+    <div class="settings-logout">
+      <button class="btn btn--outline btn--danger btn--full" data-action="logout" aria-label="Sign out of VAANI" data-i18n="settings.logout">Sign Out</button>
+    </div>
+
+  </div>
+</section><!-- /settings -->
+
+
+<!-- ================================================================
+     SCREEN 12 · DISCOVERY
+     ================================================================ -->
+<section id="discovery" class="screen screen-discovery" role="main" aria-label="Discover Women-Led Businesses">
+
+  <header class="screen-header">
+    <button class="btn btn--icon btn--ghost" data-action="go-back" aria-label="Go back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <h2 class="screen-header__title" data-i18n="discovery.title">Discover</h2>
+  </header>
+
+  <!-- Category Filter Chips -->
+  <div class="discovery-filters" role="group" aria-label="Filter by business category">
+    <button class="filter-chip active" data-filter="all" aria-pressed="true" data-i18n="filter.all">All</button>
+    <button class="filter-chip" data-filter="food" aria-pressed="false" data-i18n="filter.food"><i data-lucide="utensils" data-size="16"></i> Food</button>
+    <button class="filter-chip" data-filter="bakery" aria-pressed="false" data-i18n="filter.bakery"><i data-lucide="cake" data-size="16"></i> Bakery</button>
+    <button class="filter-chip" data-filter="boutique" aria-pressed="false" data-i18n="filter.boutique"><i data-lucide="scissors" data-size="16"></i> Boutique</button>
+    <button class="filter-chip" data-filter="crafts" aria-pressed="false" data-i18n="filter.crafts"><i data-lucide="palette" data-size="16"></i> Crafts</button>
+    <button class="filter-chip" data-filter="rural" aria-pressed="false" data-i18n="filter.rural"><i data-lucide="sprout" data-size="16"></i> Rural</button>
+  </div>
+
+  <!-- Business Cards Grid -->
+  <div class="discovery-grid" id="discoveryGrid" role="list" aria-label="Women-led businesses" aria-live="polite">
+
+    <article class="business-card" role="listitem" data-business-id="b001" data-category="food">
+      <div class="business-card__header">
+        <div class="char-display char-display--xs" data-character="priya" aria-hidden="true"></div>
+        <div class="business-card__title-wrap">
+          <h3 class="business-card__name">Priya's Kitchen</h3>
+          <span class="business-card__category">Food & Tiffin</span>
+        </div>
+        <span class="business-card__badge" aria-label="VAANI verified">✓</span>
+      </div>
+      <div class="business-card__products">
+        <span class="product-pill">Sambar Powder</span>
+        <span class="product-pill">Rasam Powder</span>
+        <span class="product-pill">+3 more</span>
+      </div>
+      <div class="business-card__meta">
+        <span class="business-card__location" aria-label="Located in Anna Nagar"><i data-lucide="map-pin" data-size="14"></i> Anna Nagar, Chennai</span>
+      </div>
+      <div class="business-card__actions">
+        <button class="btn btn--primary btn--sm" data-action="contact-business" data-business-id="b001" aria-label="Contact Priya's Kitchen on WhatsApp">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z"/><path d="M12 2C6.477 2 2 6.481 2 12.003c0 1.961.527 3.859 1.512 5.44L2 22l4.666-1.473A9.953 9.953 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/></svg>
+          <span data-i18n="discovery.contact">WhatsApp</span>
+        </button>
+        <button class="btn btn--ghost btn--sm" data-action="view-business-profile" data-business-id="b001" aria-label="View full profile of Priya's Kitchen" data-i18n="discovery.view_profile">View Profile</button>
+      </div>
+    </article>
+
+    <article class="business-card" role="listitem" data-business-id="b002" data-category="bakery">
+      <div class="business-card__header">
+        <div class="char-display char-display--xs" data-character="meena" aria-hidden="true"></div>
+        <div class="business-card__title-wrap">
+          <h3 class="business-card__name">Meena's Sweets</h3>
+          <span class="business-card__category">Bakery & Sweets</span>
+        </div>
+        <span class="business-card__badge" aria-label="VAANI verified">✓</span>
+      </div>
+      <div class="business-card__products">
+        <span class="product-pill">Mysore Pak</span>
+        <span class="product-pill">Ribbon Pakoda</span>
+        <span class="product-pill">+5 more</span>
+      </div>
+      <div class="business-card__meta">
+        <span class="business-card__location" aria-label="Located in Basavanagudi"><i data-lucide="map-pin" data-size="14"></i> Basavanagudi, Bengaluru</span>
+      </div>
+      <div class="business-card__actions">
+        <button class="btn btn--primary btn--sm" data-action="contact-business" data-business-id="b002" aria-label="Contact Meena's Sweets on WhatsApp">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z"/><path d="M12 2C6.477 2 2 6.481 2 12.003c0 1.961.527 3.859 1.512 5.44L2 22l4.666-1.473A9.953 9.953 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/></svg>
+          <span data-i18n="discovery.contact">WhatsApp</span>
+        </button>
+        <button class="btn btn--ghost btn--sm" data-action="view-business-profile" data-business-id="b002" data-i18n="discovery.view_profile">View Profile</button>
+      </div>
+    </article>
+
+  </div>
+
+  <!-- My Business Profile (share section) -->
+  <section class="my-biz-profile" aria-label="My business profile and sharing">
+    <h3 class="section-title" data-i18n="discovery.my_profile">My Business Profile</h3>
+    <div class="biz-profile-card">
+      <div class="biz-profile-card__header">
+        <div class="char-display char-display--sm" data-character="vaani" id="myBizChar" aria-hidden="true"></div>
+        <div>
+          <h4 class="biz-profile-card__name" id="myBizProfileName">My Business</h4>
+          <span class="biz-profile-card__category" id="myBizCategory">Food & Tiffin</span>
+        </div>
+      </div>
+      <!-- Shareable Link -->
+      <div class="biz-profile-card__share">
+        <label class="form-label" for="myBizLink" data-i18n="discovery.share_link">Your Shareable Link</label>
+        <div class="share-link-wrap">
+          <input type="url" id="myBizLink" class="form-input" readonly value="https://vaani.app/p/my-business" aria-label="Your VAANI business profile link">
+          <button class="btn btn--outline btn--sm" data-action="copy-biz-link" aria-label="Copy business link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          </button>
+        </div>
+      </div>
+      <!-- QR Code -->
+      <div class="biz-profile-card__qr">
+        <canvas id="bizQRCanvas" width="120" height="120" aria-label="QR code for your business profile" role="img"></canvas>
+        <p class="biz-profile-card__qr-hint" data-i18n="discovery.qr_hint">Customers can scan this to find you</p>
+      </div>
+      <!-- WhatsApp Share -->
+      <button class="btn btn--success btn--full" data-action="whatsapp-share-profile" aria-label="Share business profile on WhatsApp">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z"/><path d="M12 2C6.477 2 2 6.481 2 12.003c0 1.961.527 3.859 1.512 5.44L2 22l4.666-1.473A9.953 9.953 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/></svg>
+        <span data-i18n="discovery.whatsapp_share">Share on WhatsApp</span>
+      </button>
+    </div>
+  </section>
+
+</section><!-- /discovery -->
+
+
+</div><!-- /app-wrapper -->
+
+
+<!-- ================================================================
+     PERSISTENT UI ELEMENTS (overlay, modals, toast, nav)
+     ================================================================ -->
+
+<!-- ---- BOTTOM NAVIGATION (Mobile) ---- -->
+<nav class="bottom-nav" id="bottomNav" role="navigation" aria-label="Main mobile navigation">
+  <button class="bottom-nav__btn active" data-screen="dashboard" aria-label="Dashboard" aria-current="page">
+    <svg class="bottom-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+    <span class="bottom-nav__label" data-i18n="nav.dashboard">Home</span>
+  </button>
+  <button class="bottom-nav__btn" data-screen="products" aria-label="Products">
+    <svg class="bottom-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+    <span class="bottom-nav__label" data-i18n="nav.products">Products</span>
+  </button>
+  <button class="bottom-nav__btn bottom-nav__btn--voice" data-screen="voice" aria-label="Open voice assistant" id="bottomNavVoice">
+    <div class="bottom-nav__voice-btn">
+      <svg class="bottom-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1a4 4 0 014 4v6a4 4 0 01-8 0V5a4 4 0 014-4z"/><path d="M19 10a7 7 0 01-14 0M12 19v4M8 23h8"/></svg>
+    </div>
+    <span class="bottom-nav__label" data-i18n="nav.voice">VAANI</span>
+  </button>
+  <button class="bottom-nav__btn" data-screen="orders" aria-label="Orders">
+    <div class="bottom-nav__icon-wrap">
+      <svg class="bottom-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+      <span class="bottom-nav__badge" id="navOrderBadge" aria-label="3 new orders">3</span>
+    </div>
+    <span class="bottom-nav__label" data-i18n="nav.orders">Orders</span>
+  </button>
+  <button class="bottom-nav__btn" data-action="show-more-menu" aria-label="More options" aria-expanded="false" id="moreMenuBtn">
+    <svg class="bottom-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+    <span class="bottom-nav__label" data-i18n="nav.more">More</span>
+  </button>
+</nav><!-- /bottom-nav -->
+
+<!-- ---- MORE MENU (Mobile Bottom Sheet) ---- -->
+<div id="more-menu" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-label="More navigation options">
+  <div class="bottom-sheet__handle" aria-hidden="true"></div>
+  <div class="bottom-sheet__header">
+    <h3 class="bottom-sheet__title" data-i18n="more.title">More</h3>
+    <button class="btn btn--icon btn--ghost" data-action="close-more-menu" aria-label="Close menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <nav class="bottom-sheet__nav" role="list">
+    <button class="bottom-sheet__item" data-screen="inventory" role="listitem">
+      <span class="bottom-sheet__item-icon" aria-hidden="true"><i data-lucide="package" data-size="18"></i></span>
+      <span data-i18n="nav.inventory">Inventory</span>
+      <svg class="bottom-sheet__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <button class="bottom-sheet__item" data-screen="promotions" role="listitem">
+      <span class="bottom-sheet__item-icon" aria-hidden="true"><i data-lucide="megaphone" data-size="18"></i></span>
+      <span data-i18n="nav.promotions">Promotions</span>
+      <svg class="bottom-sheet__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <button class="bottom-sheet__item" data-screen="insights" role="listitem">
+      <span class="bottom-sheet__item-icon" aria-hidden="true"><i data-lucide="chart-no-axes-combined" data-size="18"></i></span>
+      <span data-i18n="nav.insights">Insights</span>
+      <svg class="bottom-sheet__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <button class="bottom-sheet__item" data-screen="discovery" role="listitem">
+      <span class="bottom-sheet__item-icon" aria-hidden="true"><i data-lucide="search" data-size="18"></i></span>
+      <span data-i18n="nav.discovery">Discover</span>
+      <svg class="bottom-sheet__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <button class="bottom-sheet__item" data-screen="settings" role="listitem">
+      <span class="bottom-sheet__item-icon" aria-hidden="true"><i data-lucide="settings" data-size="18"></i></span>
+      <span data-i18n="nav.settings">Settings</span>
+      <svg class="bottom-sheet__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </nav>
+</div><!-- /more-menu -->
+
+<!-- Bottom Sheet Backdrop -->
+<div id="bottomSheetBackdrop" class="backdrop hidden" data-action="close-more-menu" aria-hidden="true"></div>
+
+<!-- ---- ACTION PLAN MODAL ---- -->
+<div id="action-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Confirm action plan" aria-live="assertive">
+  <div class="modal__overlay" data-action="close-modal" aria-hidden="true"></div>
+  <div class="modal__content">
+    <div class="modal__header">
+      <div class="char-display char-display--xs" data-character="vaani" aria-hidden="true"></div>
+      <h3 class="modal__title" data-i18n="modal.plan_title">I'll take care of this for you:</h3>
+      <button class="btn btn--icon btn--ghost modal__close" data-action="close-modal" aria-label="Close confirmation dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal__body">
+      <ol class="modal__plan-steps" id="modalPlanSteps" role="list">
+        <!-- Steps injected by JS -->
+      </ol>
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn--success btn--lg" data-action="confirm-modal-plan" aria-label="Confirm and execute">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+        <span data-i18n="modal.confirm">Yes, do it!</span>
+      </button>
+      <button class="btn btn--outline" data-action="edit-modal-plan" data-i18n="modal.edit">Edit</button>
+      <button class="btn btn--ghost" data-action="close-modal" data-i18n="modal.cancel">Cancel</button>
+    </div>
+  </div>
+</div><!-- /action-modal -->
+
+<!-- ---- TOAST NOTIFICATIONS ---- -->
+<div id="toast-container" class="toast-container" role="region" aria-label="Notifications" aria-live="polite" aria-atomic="false">
+  <!-- Toasts injected by JS, e.g.:
+  <div class="toast toast--success" role="alert">
+    <svg ...></svg>
+    <span>Product saved!</span>
+    <button class="toast__close" aria-label="Dismiss notification">×</button>
+  </div>
+  -->
+</div><!-- /toast-container -->
+
+<!-- ---- LOADING OVERLAY ---- -->
+<div id="loading" class="loading-overlay hidden" role="status" aria-label="Loading, please wait" aria-live="polite">
+  <div class="loading-overlay__inner">
+    <div class="char-display char-display--sm char-display--animated" data-character="vaani" aria-hidden="true"></div>
+    <div class="loading-spinner" aria-hidden="true">
+      <div class="loading-spinner__ring"></div>
+    </div>
+    <p class="loading-overlay__text" id="loadingText" data-i18n="loading.default">Just a moment…</p>
+  </div>
+</div><!-- /loading -->
+
+<!-- ---- SIDEBAR BACKDROP (mobile) ---- -->
+<div id="sidebarBackdrop" class="backdrop backdrop--sidebar hidden" data-action="close-sidebar" aria-hidden="true"></div>
+
+
+<!-- ================================================================
+     SCRIPTS (order matters)
+     ================================================================ -->
+<!-- App version and config (inline, before other scripts) -->
+<script>
+  window.VAANI_CONFIG = {
+    version: '1.0.0',
+    apiBase: '/api/v1',
+    defaultLang: 'en',
+    defaultCharacter: 'vaani',
+    supportedLangs: ['en', 'ta', 'hi', 'kn', 'ml', 'te'],
+    ttsEnabled: ('speechSynthesis' in window),
+    sttEnabled: ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window),
+  };
+</script>
+
+<!-- Character illustrations & SVG rendering -->
+<script src="/static/js/characters.js"></script>
+<!-- Internationalisation / translations -->
+<script src="/static/js/i18n.js"></script>
+<!-- AI Agent orchestration (voice NLU, action planning) -->
+<script src="/static/js/agents.js"></script>
+<!-- Lucide SVG icon system -->
+<script src="/static/js/icons.js"></script>
+<!-- Main application controller -->
+<script src="/static/js/app.js"></script>
+
+</body>
+</html>

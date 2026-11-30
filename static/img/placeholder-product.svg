@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" fill="none">
+  <rect width="240" height="180" rx="16" fill="#FAF8F5"/>
+  <rect x="16" y="16" width="208" height="148" rx="12" fill="#F5F3FF" stroke="#E7E5E4"/>
+  <circle cx="120" cy="78" r="28" fill="#EDE9FE"/>
+  <path d="M108 74l12-7 12 7v12l-12 7-12-7V74z" stroke="#7C3AED" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M108 74l12 7 12-7M120 81v12" stroke="#7C3AED" stroke-width="2" stroke-linejoin="round"/>
+  <text x="120" y="132" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#6D28D9">VAANI Handmade Product</text>
+</svg>

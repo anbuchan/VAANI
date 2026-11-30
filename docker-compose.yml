@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  vaani:
+    build: .
+    container_name: vaani-app
+    ports:
+      - "8000:8000"
+    volumes:
+      - vaani_data:/vaani/data
+    environment:
+      - VAANI_ENV=production
+      - VAANI_PORT=8000
+    restart: unless-stopped
+
+volumes:
+  vaani_data:
+    driver: local
